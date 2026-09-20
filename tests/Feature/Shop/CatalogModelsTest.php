@@ -13,6 +13,7 @@ use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\ShippingZone;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -133,7 +134,7 @@ class CatalogModelsTest extends TestCase
     {
         $review = Review::factory()->create();
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
 
         Review::factory()->create(['product_id' => $review->product_id, 'user_id' => $review->user_id]);
     }
