@@ -66,10 +66,14 @@
                 </button>
             </div>
 
-            <x-button size="lg" class="min-w-48 flex-1 sm:flex-none" disabled title="The cart opens with the checkout update">
+            <x-button size="lg" class="min-w-48 flex-1 sm:flex-none" wire:click="addToCart" wire:loading.attr="disabled" wire:target="addToCart" :disabled="! $variant->isInStock()">
                 <x-ui.icon name="bag" class="h-5 w-5" /> Add to cart
             </x-button>
         </div>
+
+        @error('cart')
+            <p class="mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800" role="alert">{{ $message }}</p>
+        @enderror
 
         @if ($this->isWholesaleBuyer && $this->tiers->isNotEmpty())
             <div class="mt-6 overflow-hidden rounded-2xl bg-leaf-50 ring-1 ring-leaf-200">

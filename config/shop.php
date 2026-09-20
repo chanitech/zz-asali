@@ -41,6 +41,33 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cart
+    |--------------------------------------------------------------------------
+    */
+
+    'max_line_quantity' => 99,
+
+    'cart_cookie_days' => 30,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delivery regions
+    |--------------------------------------------------------------------------
+    |
+    | Regions offered in the checkout address form. Shipping zones list the
+    | regions they cover by these same names.
+    |
+    */
+
+    'regions' => [
+        'Arusha', 'Dar es Salaam', 'Dodoma', 'Geita', 'Iringa', 'Kagera', 'Katavi', 'Kigoma',
+        'Kilimanjaro', 'Lindi', 'Manyara', 'Mara', 'Mbeya', 'Morogoro', 'Mtwara', 'Mwanza',
+        'Njombe', 'Pemba North', 'Pemba South', 'Pwani', 'Rukwa', 'Ruvuma', 'Shinyanga', 'Simiyu',
+        'Singida', 'Songwe', 'Tabora', 'Tanga', 'Unguja North', 'Unguja South', 'Zanzibar Urban West',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Contact
     |--------------------------------------------------------------------------
     */

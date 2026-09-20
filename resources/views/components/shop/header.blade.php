@@ -8,12 +8,12 @@
     ]);
 @endphp
 
-<header x-data="{ menu: false }" class="sticky top-0 z-40 border-b border-ink-100 bg-white/95 backdrop-blur">
+<header x-data="{ menu: false }" class="sticky top-0 z-40 border-b border-ink-100 bg-white">
     @if ($site['announcement'])
         <div class="bg-ink-800 px-4 py-2 text-center text-sm text-white">{{ $site['announcement'] }}</div>
     @endif
 
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3 sm:gap-x-3 sm:px-6 lg:px-8">
         <button type="button" class="-ml-2 inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-ink-100 lg:hidden"
                 @click="menu = ! menu" :aria-expanded="menu" aria-controls="mobile-menu" aria-label="Menu">
             <x-ui.icon name="menu" class="h-6 w-6" x-show="! menu" />
@@ -64,11 +64,7 @@
                 </a>
             @endauth
 
-            @if (Route::has('cart.index'))
-                <a href="{{ route('cart.index') }}" class="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-ink-100" aria-label="Cart">
-                    <x-ui.icon name="bag" class="h-6 w-6" />
-                </a>
-            @endif
+            <livewire:mini-cart />
         </div>
     </div>
 

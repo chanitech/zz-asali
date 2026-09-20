@@ -2,9 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Exceptions\CartException;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\WholesalePrice;
+use App\Services\Cart\CartService;
+use App\Services\Pricing\PriceCalculator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
@@ -70,19 +73,14 @@ class ProductPurchase extends Component
     }
 
     /**
-     * Wholesale tiers apply to approved wholesale accounts only. A tier that is not
-     * cheaper than the shelf price is ignored.
+     * Wholesale tiers that undercut the shelf price.
      *
      * @return Collection<int, WholesalePrice>
      */
     #[Computed]
     public function tiers(): Collection
     {
-        $shelfPrice = $this->variant?->price ?? 0;
-
-        return ($this->variant?->wholesalePrices ?? new Collection)
-            ->filter(fn (WholesalePrice $tier) => $tier->price < $shelfPrice)
-            ->values();
+        return $this->variant ? app(PriceCalculator::class)->tiers($this->variant) : new Collection;
     }
 
     #[Computed]
@@ -95,21 +93,9 @@ class ProductPurchase extends Component
     #[Computed]
     public function unitPrice(): int
     {
-        $variant = $this->variant;
-
-        if ($variant === null) {
-            return 0;
-        }
-
-        if ($this->isWholesaleBuyer) {
-            $tier = $this->tiers->where('min_quantity', '<=', $this->quantity)->sortByDesc('min_quantity')->first();
-
-            if ($tier !== null) {
-                return $tier->price;
-            }
-        }
-
-        return $variant->price;
+        return $this->variant
+            ? app(PriceCalculator::class)->unitPrice($this->variant, $this->quantity, auth()->user())
+            : 0;
     }
 
     public function selectVariant(int $variantId): void
@@ -128,6 +114,27 @@ class ProductPurchase extends Component
     public function decrement(): void
     {
         $this->quantity = max($this->quantity - 1, 1);
+    }
+
+    public function addToCart(CartService $cart): void
+    {
+        $variant = $this->variant;
+
+        if ($variant === null || ! $this->canBuy) {
+            return;
+        }
+
+        try {
+            $cart->add($variant, $this->quantity);
+        } catch (CartException $e) {
+            $this->addError('cart', $e->getMessage());
+
+            return;
+        }
+
+        $this->resetErrorBag('cart');
+        $this->dispatch('cart-updated');
+        $this->dispatch('open-cart');
     }
 
     public function updatedQuantity(): void

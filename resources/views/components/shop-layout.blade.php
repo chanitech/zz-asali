@@ -1,4 +1,4 @@
-@props(['title' => null, 'description' => null, 'image' => null, 'type' => 'website'])
+@props(['title' => null, 'description' => null, 'image' => null, 'type' => 'website', 'noindex' => false])
 
 @php
     $siteName = $site['name'];
@@ -14,6 +14,9 @@
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
         <link rel="canonical" href="{{ url()->current() }}">
+        @if ($noindex)
+            <meta name="robots" content="noindex, nofollow">
+        @endif
         <meta name="theme-color" content="#FFFFFF">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\View\Components\Shop;
 
+use App\Models\Cart;
 use App\Models\Page;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +17,7 @@ class HeaderTest extends TestCase
 
     private function url(): string
     {
-        return route('pages.show', Page::create(['slug' => 'about-us', 'title' => 'About', 'body' => 'Hello']));
+        return route('pages.show', Page::firstOrCreate(['slug' => 'about-us'], ['title' => 'About', 'body' => 'Hello']));
     }
 
     public function test_guests_are_offered_sign_in(): void
@@ -49,7 +52,20 @@ class HeaderTest extends TestCase
     {
         $this->get($this->url())
             ->assertDontSee('/blog', false)
-            ->assertDontSee('/wholesale', false)
-            ->assertDontSee('/cart', false);
+            ->assertDontSee('/wholesale', false);
+    }
+
+    public function test_shows_the_cart_button_with_the_number_of_items_in_it(): void
+    {
+        $user = User::factory()->create();
+        $variant = ProductVariant::factory()->for(Product::factory())->priced(1000, 10)->create();
+        Cart::factory()->forUser($user)->create()->items()->create(['product_variant_id' => $variant->id, 'quantity' => 3]);
+
+        $this->actingAs($user)->get($this->url())->assertSee('Cart, 3 items');
+    }
+
+    public function test_the_cart_button_shows_zero_for_a_shopper_without_a_cart(): void
+    {
+        $this->get($this->url())->assertSee('Cart, 0 items');
     }
 }

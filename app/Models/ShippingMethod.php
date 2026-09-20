@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Guarded([])]
 class ShippingMethod extends Model
 {
+    use HasFactory;
+
     protected function casts(): array
     {
         return ['rate' => 'integer', 'free_over' => 'integer', 'is_active' => 'boolean'];

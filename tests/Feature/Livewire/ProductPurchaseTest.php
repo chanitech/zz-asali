@@ -4,6 +4,7 @@ namespace Tests\Feature\Livewire;
 
 use App\Enums\WholesaleStatus;
 use App\Livewire\ProductPurchase;
+use App\Models\Cart;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
@@ -250,5 +251,98 @@ class ProductPurchaseTest extends TestCase
         $this->expectException(CannotUpdateLockedPropertyException::class);
 
         Livewire::test(ProductPurchase::class, ['product' => $product])->set('productId', $other->id);
+    }
+
+    public function test_adding_to_the_cart_starts_a_guest_cart_and_opens_the_drawer(): void
+    {
+        $product = Product::factory()->withVariant(price: 9500, stock: 10)->create();
+
+        Livewire::test(ProductPurchase::class, ['product' => $product])
+            ->set('quantity', 3)
+            ->call('addToCart')
+            ->assertHasNoErrors()
+            ->assertDispatched('cart-updated')
+            ->assertDispatched('open-cart');
+
+        $cart = Cart::sole();
+        $this->assertNull($cart->user_id);
+        $this->assertSame($product->variants()->first()->id, $cart->items()->sole()->product_variant_id);
+        $this->assertSame(3, $cart->items()->sole()->quantity);
+    }
+
+    public function test_adds_the_size_that_is_selected(): void
+    {
+        $user = User::factory()->create();
+        $product = Product::factory()->create();
+        ProductVariant::factory()->for($product)->create(['sort_order' => 1]);
+        $large = ProductVariant::factory()->for($product)->create(['sort_order' => 2]);
+
+        Livewire::actingAs($user)->test(ProductPurchase::class, ['product' => $product])
+            ->call('selectVariant', $large->id)
+            ->call('addToCart');
+
+        $this->assertSame($large->id, Cart::where('user_id', $user->id)->first()->items()->sole()->product_variant_id);
+    }
+
+    public function test_shows_the_reason_and_stays_closed_when_the_cart_refuses_the_item(): void
+    {
+        $user = User::factory()->create();
+        $product = Product::factory()->withVariant(stock: 3)->create();
+
+        Livewire::actingAs($user)->test(ProductPurchase::class, ['product' => $product])
+            ->set('quantity', 3)
+            ->call('addToCart')
+            ->call('addToCart')
+            ->assertHasErrors(['cart'])
+            ->assertSee('You already have 3 in your cart, and only 3 are in stock.')
+            ->assertNotDispatched('open-cart');
+
+        $this->assertSame(3, Cart::where('user_id', $user->id)->first()->items()->sole()->quantity);
+    }
+
+    public function test_refuses_a_sold_out_size_even_if_the_button_is_forced(): void
+    {
+        $product = Product::factory()->create(['name' => 'Acacia Honey']);
+        ProductVariant::factory()->for($product)->outOfStock()->create(['label' => '500g']);
+
+        Livewire::test(ProductPurchase::class, ['product' => $product])
+            ->call('addToCart')
+            ->assertSee('Sorry, Acacia Honey (500g) is sold out.');
+
+        $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_wholesale_only_products_cannot_be_added_by_a_guest(): void
+    {
+        $product = Product::factory()->wholesaleOnly()->withVariant()->create();
+
+        Livewire::test(ProductPurchase::class, ['product' => $product])
+            ->call('addToCart')
+            ->assertNotDispatched('cart-updated');
+
+        $this->assertDatabaseCount('carts', 0);
+    }
+
+    public function test_approved_wholesale_accounts_can_add_wholesale_only_products(): void
+    {
+        $user = User::factory()->wholesale()->create();
+        $product = Product::factory()->wholesaleOnly()->withVariant(stock: 100)->create();
+
+        Livewire::actingAs($user)->test(ProductPurchase::class, ['product' => $product])
+            ->set('quantity', 5)
+            ->call('addToCart')
+            ->assertDispatched('open-cart');
+
+        $this->assertSame(5, Cart::where('user_id', $user->id)->first()->items()->sole()->quantity);
+    }
+
+    public function test_the_add_button_is_disabled_for_a_sold_out_size(): void
+    {
+        $product = Product::factory()->create();
+        ProductVariant::factory()->for($product)->outOfStock()->create();
+
+        Livewire::test(ProductPurchase::class, ['product' => $product])
+            ->assertSeeHtml('wire:click="addToCart"')
+            ->assertSeeHtml('disabled="disabled"');
     }
 }

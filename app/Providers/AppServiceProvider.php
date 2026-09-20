@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Cart\CartService;
 use App\View\Composers\ShopComposer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -16,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Scoped: one instance per request, so cart state never leaks between requests.
+        $this->app->scoped(CartService::class);
     }
 
     /**

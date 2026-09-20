@@ -7,6 +7,6 @@
         <path d="M20 14l5.2 3v6L20 26l-5.2-3v-6l5.2-3z" fill="#1F1F1F" />
     </svg>
     @if ($name)
-        <span class="font-display text-xl font-bold leading-none tracking-tight">{{ $name }}</span>
+        <span class="font-display text-base font-bold leading-none tracking-tight sm:text-xl">{{ $name }}</span>
     @endif
 </span>
