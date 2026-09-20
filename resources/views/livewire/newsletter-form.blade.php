@@ -9,7 +9,7 @@
                 <label for="newsletter-email" class="sr-only">Email address</label>
                 <input id="newsletter-email" type="email" wire:model="email" placeholder="Your email address" autocomplete="email"
                        @error('email') aria-invalid="true" aria-describedby="newsletter-error" @enderror
-                       class="w-full rounded-full border-0 bg-cream px-5 py-3.5 text-bark-900 placeholder:text-bark-500 focus:ring-2 focus:ring-honey-400">
+                       class="w-full rounded-full border-0 bg-white px-5 py-3.5 text-ink-900 placeholder:text-ink-500 focus:ring-2 focus:ring-honey-400">
                 <div class="absolute -left-[9999px]" aria-hidden="true">
                     <label>Leave this field empty <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
                 </div>

@@ -14,7 +14,7 @@
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
         <link rel="canonical" href="{{ url()->current() }}">
-        <meta name="theme-color" content="#FFF8E7">
+        <meta name="theme-color" content="#FFFFFF">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         <meta property="og:site_name" content="{{ $siteName }}">
@@ -32,7 +32,7 @@
         {{ $head ?? '' }}
     </head>
     <body class="flex min-h-screen flex-col">
-        <a href="#main" class="sr-only rounded-full bg-bark-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">Skip to content</a>
+        <a href="#main" class="sr-only rounded-full bg-ink-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">Skip to content</a>
 
         <x-shop.header />
 

@@ -6,10 +6,10 @@
 
 @php
     $variants = [
-        'primary' => 'bg-honey-500 text-bark-900 hover:bg-honey-400 shadow-sm',
-        'secondary' => 'bg-white text-bark-800 ring-1 ring-inset ring-bark-200 hover:bg-cream-100',
-        'dark' => 'bg-bark-800 text-white hover:bg-bark-900',
-        'ghost' => 'text-bark-800 hover:bg-bark-100',
+        'primary' => 'bg-honey-500 text-ink-900 hover:bg-honey-400 shadow-sm',
+        'secondary' => 'bg-white text-ink-800 ring-1 ring-inset ring-ink-200 hover:bg-mist',
+        'dark' => 'bg-ink-800 text-white hover:bg-ink-900',
+        'ghost' => 'text-ink-800 hover:bg-ink-100',
     ];
 
     $sizes = [

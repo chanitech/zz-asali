@@ -4,7 +4,7 @@
     $tones = [
         'honey' => 'bg-honey-100 text-honey-800',
         'leaf' => 'bg-leaf-100 text-leaf-800',
-        'bark' => 'bg-bark-100 text-bark-800',
+        'ink' => 'bg-ink-100 text-ink-800',
         'red' => 'bg-red-100 text-red-800',
     ];
 @endphp

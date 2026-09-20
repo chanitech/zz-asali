@@ -4,7 +4,7 @@
 
 <span {{ $attributes->class('inline-flex items-center gap-1.5') }}>
     <span class="relative inline-flex" role="img" aria-label="Rated {{ number_format($rating, 1) }} out of 5">
-        <span class="flex text-bark-200">
+        <span class="flex text-ink-200">
             @for ($i = 0; $i < 5; $i++)
                 <x-ui.icon name="star" class="h-4 w-4" />
             @endfor
@@ -16,6 +16,6 @@
         </span>
     </span>
     @if ($count !== null)
-        <span class="text-sm text-bark-600">({{ $count }})</span>
+        <span class="text-sm text-ink-600">({{ $count }})</span>
     @endif
 </span>

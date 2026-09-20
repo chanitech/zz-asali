@@ -11,7 +11,7 @@
 
 <x-shop-layout :title="$product->meta_title ?: $product->name" :description="$product->meta_description ?: $product->short_description" type="product" :image="$firstPhoto?->getUrl('large')">
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" class="text-sm text-bark-600">
+        <nav aria-label="Breadcrumb" class="text-sm text-ink-600">
             <ol class="flex flex-wrap items-center gap-2">
                 <li><a href="{{ route('home') }}" class="hover:text-honey-800">Home</a></li>
                 <li aria-hidden="true">/</li>
@@ -19,12 +19,12 @@
                 <li aria-hidden="true">/</li>
                 <li><a href="{{ route('categories.show', $category) }}" class="hover:text-honey-800">{{ $category->name }}</a></li>
                 <li aria-hidden="true">/</li>
-                <li aria-current="page" class="text-bark-900">{{ $product->name }}</li>
+                <li aria-current="page" class="text-ink-900">{{ $product->name }}</li>
             </ol>
         </nav>
 
         @unless ($product->isPublished())
-            <p class="mt-4 rounded-2xl bg-bark-800 px-4 py-3 text-white" role="status">Preview: this product is switched off and hidden from customers.</p>
+            <p class="mt-4 rounded-2xl bg-ink-800 px-4 py-3 text-white" role="status">Preview: this product is switched off and hidden from customers.</p>
         @endunless
 
         <div class="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-16">
@@ -42,7 +42,7 @@
                     @for ($i = 0; $i < $frames; $i++)
                         <li>
                             <button type="button" @click="current = {{ $i }}" :aria-current="current === {{ $i }}" aria-label="Show image {{ $i + 1 }}"
-                                    class="aspect-square w-full overflow-hidden rounded-2xl bg-honey-50 ring-2 ring-transparent transition" :class="current === {{ $i }} ? '!ring-honey-600' : 'hover:ring-bark-200'">
+                                    class="aspect-square w-full overflow-hidden rounded-2xl bg-honey-50 ring-2 ring-transparent transition" :class="current === {{ $i }} ? '!ring-honey-600' : 'hover:ring-ink-200'">
                                 <x-product-image :product="$product" :index="$i" conversion="thumb" sizes="120px" />
                             </button>
                         </li>
@@ -59,14 +59,14 @@
                     <a href="#reviews" class="mt-3 inline-flex"><x-rating-stars :rating="$product->rating_average" :count="$product->rating_count" /></a>
                 @endif
 
-                <p class="mt-5 text-lg text-bark-700">{{ $product->short_description }}</p>
+                <p class="mt-5 text-lg text-ink-700">{{ $product->short_description }}</p>
 
-                <div class="mt-6 border-t border-bark-100 pt-6">
+                <div class="mt-6 border-t border-ink-100 pt-6">
                     <livewire:product-purchase :product="$product" />
                 </div>
 
                 @if ($whatsappUrl)
-                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium text-leaf-800 ring-1 ring-inset ring-leaf-300 hover:bg-leaf-50">
+                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium text-ink-800 ring-1 ring-inset ring-ink-300 hover:bg-mist">
                         <x-ui.icon name="chat" class="h-5 w-5" /> Ask about this product on WhatsApp
                     </a>
                 @endif
@@ -74,7 +74,7 @@
                 @if ($product->badges)
                     <ul class="mt-8 grid gap-2 sm:grid-cols-2">
                         @foreach ($product->badges as $badge)
-                            <li class="flex items-center gap-2 text-bark-800"><x-ui.icon name="check" class="h-5 w-5 shrink-0 text-leaf-700" /> {{ $badge }}</li>
+                            <li class="flex items-center gap-2 text-ink-800"><x-ui.icon name="check" class="h-5 w-5 shrink-0 text-honey-700" /> {{ $badge }}</li>
                         @endforeach
                     </ul>
                 @endif
@@ -90,7 +90,7 @@
                 @if ($facts->isNotEmpty())
                     <dl class="mt-8 grid gap-x-8 gap-y-4 rounded-3xl bg-white p-6 shadow-card sm:grid-cols-2">
                         @foreach ($facts as $label => $value)
-                            <div><dt class="text-sm font-semibold uppercase tracking-widest text-bark-600">{{ $label }}</dt><dd class="mt-1 text-lg">{{ $value }}</dd></div>
+                            <div><dt class="text-sm font-semibold uppercase tracking-widest text-ink-600">{{ $label }}</dt><dd class="mt-1 text-lg">{{ $value }}</dd></div>
                         @endforeach
                     </dl>
                 @endif
@@ -107,7 +107,7 @@
                             <summary class="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold">
                                 {{ $label }} <x-ui.icon name="chevron-down" class="h-5 w-5 transition group-open:rotate-180" />
                             </summary>
-                            <p class="mt-3 text-bark-700">{{ $text }}</p>
+                            <p class="mt-3 text-ink-700">{{ $text }}</p>
                         </details>
                     @endif
                 @endforeach
@@ -123,13 +123,13 @@
                     <div class="rounded-3xl bg-white p-6 shadow-card">
                         <p class="font-display text-5xl font-bold">{{ number_format($product->rating_average, 1) }}</p>
                         <x-rating-stars :rating="$product->rating_average" class="mt-2" />
-                        <p class="mt-1 text-sm text-bark-600">Based on {{ $totalReviews }} {{ Str::plural('review', $totalReviews) }}</p>
+                        <p class="mt-1 text-sm text-ink-600">Based on {{ $totalReviews }} {{ Str::plural('review', $totalReviews) }}</p>
                         <dl class="mt-5 space-y-2">
                             @foreach ([5, 4, 3, 2, 1] as $stars)
                                 <div class="flex items-center gap-3 text-sm">
                                     <dt class="w-12 shrink-0">{{ $stars }} star{{ $stars > 1 ? 's' : '' }}</dt>
-                                    <dd class="flex-1"><span class="block h-2 overflow-hidden rounded-full bg-bark-100"><span class="block h-full rounded-full bg-honey-500" style="width: {{ round(($ratingBreakdown[$stars] ?? 0) / $totalReviews * 100) }}%"></span></span></dd>
-                                    <dd class="w-6 text-right text-bark-600">{{ $ratingBreakdown[$stars] ?? 0 }}</dd>
+                                    <dd class="flex-1"><span class="block h-2 overflow-hidden rounded-full bg-ink-100"><span class="block h-full rounded-full bg-honey-500" style="width: {{ round(($ratingBreakdown[$stars] ?? 0) / $totalReviews * 100) }}%"></span></span></dd>
+                                    <dd class="w-6 text-right text-ink-600">{{ $ratingBreakdown[$stars] ?? 0 }}</dd>
                                 </div>
                             @endforeach
                         </dl>
@@ -140,16 +140,16 @@
                             <li class="rounded-3xl bg-white p-6 shadow-card">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <x-rating-stars :rating="$review->rating" />
-                                    <time datetime="{{ $review->created_at->toDateString() }}" class="text-sm text-bark-600">{{ $review->created_at->diffForHumans() }}</time>
+                                    <time datetime="{{ $review->created_at->toDateString() }}" class="text-sm text-ink-600">{{ $review->created_at->diffForHumans() }}</time>
                                 </div>
                                 @if ($review->title)
                                     <h3 class="mt-3 text-lg font-semibold">{{ $review->title }}</h3>
                                 @endif
-                                <p class="mt-2 text-bark-800">{{ $review->body }}</p>
+                                <p class="mt-2 text-ink-800">{{ $review->body }}</p>
                                 <p class="mt-4 flex flex-wrap items-center gap-2 text-sm font-medium">
                                     {{ $review->authorName() }}
                                     @if ($review->is_verified_purchase)
-                                        <x-badge tone="leaf"><x-ui.icon name="check" class="h-3.5 w-3.5" /> Verified purchase</x-badge>
+                                        <x-badge tone="honey"><x-ui.icon name="check" class="h-3.5 w-3.5" /> Verified purchase</x-badge>
                                     @endif
                                 </p>
                             </li>
@@ -157,7 +157,7 @@
                     </ul>
                 </div>
             @else
-                <p class="mt-4 text-lg text-bark-600">No reviews yet.</p>
+                <p class="mt-4 text-lg text-ink-600">No reviews yet.</p>
             @endif
         </section>
 

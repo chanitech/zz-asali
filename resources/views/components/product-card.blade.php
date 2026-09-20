@@ -15,7 +15,7 @@
 
         <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
             @unless ($inStock)
-                <x-badge tone="bark">Sold out</x-badge>
+                <x-badge tone="ink">Sold out</x-badge>
             @else
                 @if ($onSale)
                     <x-badge tone="red">Sale</x-badge>
@@ -38,10 +38,10 @@
             <x-rating-stars :rating="$product->rating_average" :count="$product->rating_count" />
         @endif
 
-        <p class="mt-auto pt-2 text-bark-800">
+        <p class="mt-auto pt-2 text-ink-800">
             @if ($from !== null)
                 @if ($variants->count() > 1)
-                    <span class="text-sm text-bark-600">From</span>
+                    <span class="text-sm text-ink-600">From</span>
                 @endif
                 <x-price :amount="$from" class="ml-1 text-lg" />
             @endif

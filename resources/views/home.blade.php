@@ -9,7 +9,7 @@
             <div>
                 <p class="text-sm font-semibold uppercase tracking-widest text-honey-700">{{ $site['tagline'] }}</p>
                 <h1 class="mt-4 text-5xl font-semibold leading-[1.05] sm:text-6xl">{{ $hero?->title ?? 'Honey the way the bees made it' }}</h1>
-                <p class="mt-5 max-w-xl text-xl text-bark-700">{{ $hero?->subtitle ?? 'Raw, unfiltered and traceable to the apiary. Delivered to your door.' }}</p>
+                <p class="mt-5 max-w-xl text-xl text-ink-700">{{ $hero?->subtitle ?? 'Raw, unfiltered and traceable to the apiary. Delivered to your door.' }}</p>
                 <div class="mt-8 flex flex-wrap gap-3">
                     <x-button size="lg" :href="$hero?->cta_url ?: route('shop.index')">{{ $hero?->cta_label ?: 'Shop honey' }} <x-ui.icon name="arrow-right" class="h-5 w-5" /></x-button>
                     <x-button size="lg" variant="secondary" :href="route('pages.show', 'about-us')">Our story</x-button>
@@ -29,12 +29,12 @@
             </div>
         </div>
 
-        <div class="border-y border-bark-100 bg-white/60">
+        <div class="border-y border-ink-100 bg-mist">
             <ul class="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-4 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
                 @foreach ([['leaf', 'Raw & unfiltered', 'Never heated above hive temperature'], ['pin', 'Traceable', 'Every jar names its apiary'], ['shield', 'No additives', 'One ingredient: honey'], ['truck', 'Delivered fresh', 'Nationwide, cash on delivery too']] as [$icon, $label, $note])
                     <li class="flex items-start gap-3">
                         <x-ui.icon :name="$icon" class="mt-0.5 h-7 w-7 shrink-0 text-honey-700" />
-                        <div><p class="font-semibold">{{ $label }}</p><p class="text-sm text-bark-600">{{ $note }}</p></div>
+                        <div><p class="font-semibold">{{ $label }}</p><p class="text-sm text-ink-600">{{ $note }}</p></div>
                     </li>
                 @endforeach
             </ul>
@@ -53,7 +53,7 @@
 
     {{-- Featured --}}
     @if ($featured->isNotEmpty())
-        <section class="bg-white/60 py-16 sm:py-20" aria-labelledby="featured-heading">
+        <section class="bg-mist py-16 sm:py-20" aria-labelledby="featured-heading">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <x-section-heading id="featured-heading" align="left" eyebrow="Our favourites" title="Featured honey" />
@@ -81,7 +81,7 @@
                 <li class="rounded-3xl bg-white p-6 shadow-card">
                     <span class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-honey-100 text-honey-800"><x-ui.icon :name="$icon" class="h-6 w-6" /></span>
                     <h3 class="mt-4 text-xl font-semibold">{{ $label }}</h3>
-                    <p class="mt-2 text-bark-700">{{ $text }}</p>
+                    <p class="mt-2 text-ink-700">{{ $text }}</p>
                 </li>
             @endforeach
         </ul>
@@ -89,7 +89,7 @@
 
     {{-- Best sellers --}}
     @if ($bestSellers->isNotEmpty())
-        <section class="bg-white/60 py-16 sm:py-20" aria-labelledby="best-heading">
+        <section class="bg-mist py-16 sm:py-20" aria-labelledby="best-heading">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <x-section-heading id="best-heading" eyebrow="Loved by customers" title="Best sellers" />
                 <ul class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
@@ -111,19 +111,19 @@
                 ['Uncap and spin', 'The cappings are sliced off and the frames spun, so the comb stays whole for the bees.'],
                 ['Strain, settle, jar', 'One pass through cloth, a couple of days to settle, then jarred and labelled by hand.'],
             ] as $i => [$label, $text])
-                <li class="relative rounded-3xl border border-bark-100 bg-cream-100 p-6">
-                    <span class="flex h-12 w-12 items-center justify-center bg-honey-500 font-display text-xl font-bold text-bark-900 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]">{{ $i + 1 }}</span>
+                <li class="relative rounded-3xl border border-ink-100 bg-mist p-6">
+                    <span class="flex h-12 w-12 items-center justify-center bg-honey-500 font-display text-xl font-bold text-ink-900 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]">{{ $i + 1 }}</span>
                     <h3 class="mt-4 text-xl font-semibold">{{ $label }}</h3>
-                    <p class="mt-2 text-bark-700">{{ $text }}</p>
+                    <p class="mt-2 text-ink-700">{{ $text }}</p>
                 </li>
             @endforeach
         </ol>
 
         @if ($apiaryStats && $apiaryStats->hives > 0)
-            <dl class="mt-12 grid grid-cols-3 divide-x divide-bark-200 rounded-3xl bg-bark-800 py-8 text-center text-cream">
+            <dl class="mt-12 grid grid-cols-3 divide-x divide-ink-200 rounded-3xl bg-ink-800 py-8 text-center text-white">
                 @foreach ([[$apiaryStats->hives, 'hives'], [$apiaryStats->beekeepers, 'beekeepers'], [$apiaryStats->regions, 'regions']] as [$number, $label])
-                    <div class="px-2">
-                        <dt class="order-2 text-sm text-cream/80 sm:text-base">{{ $label }}</dt>
+                    <div class="flex flex-col px-2">
+                        <dt class="order-2 text-sm text-white/80 sm:text-base">{{ $label }}</dt>
                         <dd class="font-display text-3xl font-bold text-honey-300 sm:text-5xl">{{ number_format($number) }}</dd>
                     </div>
                 @endforeach
@@ -134,8 +134,8 @@
     {{-- Wholesale promo --}}
     @if ($promo)
         <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8" aria-label="{{ $promo->title }}">
-            <div class="relative overflow-hidden rounded-[2rem] bg-leaf-800 px-6 py-12 text-white sm:px-12">
-                <div class="absolute inset-0 bg-honeycomb opacity-30" aria-hidden="true"></div>
+            <div class="relative overflow-hidden rounded-[2rem] bg-ink-900 px-6 py-12 text-white sm:px-12">
+                <div class="absolute inset-0 bg-honeycomb opacity-40" aria-hidden="true"></div>
                 <div class="relative flex flex-wrap items-center justify-between gap-6">
                     <div class="max-w-2xl">
                         <h2 class="font-display text-3xl font-semibold text-white sm:text-4xl">{{ $promo->title }}</h2>
@@ -157,8 +157,8 @@
                 @foreach ($testimonials->take(3) as $testimonial)
                     <li class="flex flex-col rounded-3xl bg-white p-6 shadow-card">
                         <x-rating-stars :rating="$testimonial->rating" />
-                        <blockquote class="mt-4 flex-1 text-lg text-bark-800">&ldquo;{{ $testimonial->quote }}&rdquo;</blockquote>
-                        <p class="mt-5 font-semibold">{{ $testimonial->name }}<span class="block text-sm font-normal text-bark-600">{{ $testimonial->location }}</span></p>
+                        <blockquote class="mt-4 flex-1 text-lg text-ink-800">&ldquo;{{ $testimonial->quote }}&rdquo;</blockquote>
+                        <p class="mt-5 font-semibold">{{ $testimonial->name }}<span class="block text-sm font-normal text-ink-600">{{ $testimonial->location }}</span></p>
                     </li>
                 @endforeach
             </ul>
@@ -167,7 +167,7 @@
 
     {{-- Latest from the blog --}}
     @if ($posts->isNotEmpty())
-        <section class="bg-white/60 py-16 sm:py-20" aria-labelledby="blog-heading">
+        <section class="bg-mist py-16 sm:py-20" aria-labelledby="blog-heading">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <x-section-heading id="blog-heading" eyebrow="From the journal" title="Recipes, tips and stories" />
                 <ul class="mt-10 grid gap-6 md:grid-cols-3">
@@ -175,7 +175,7 @@
                         <li class="flex"><a href="{{ route('blog.show', $post) }}" class="flex w-full flex-col rounded-3xl bg-white p-6 shadow-card transition hover:-translate-y-1 hover:shadow-lift">
                             <x-badge class="self-start">{{ $post->category }}</x-badge>
                             <h3 class="mt-3 text-xl font-semibold">{{ $post->title }}</h3>
-                            <p class="mt-2 text-bark-700">{{ $post->excerpt }}</p>
+                            <p class="mt-2 text-ink-700">{{ $post->excerpt }}</p>
                         </a></li>
                     @endforeach
                 </ul>

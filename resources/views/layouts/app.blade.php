@@ -14,7 +14,7 @@
         @livewireStyles
     </head>
     <body>
-        <div class="min-h-screen bg-cream">
+        <div class="min-h-screen bg-mist">
             @include('layouts.navigation')
 
             <!-- Page Heading -->

@@ -8,15 +8,15 @@
     }
 
     body {
-        @apply bg-cream text-bark-900 antialiased;
+        @apply bg-white text-ink-900 antialiased;
     }
 
     h1, h2, h3, h4 {
-        @apply font-display text-bark-900;
+        @apply font-display font-semibold tracking-tight text-ink-900;
     }
 
     :focus-visible {
-        @apply outline-none ring-2 ring-honey-700 ring-offset-2 ring-offset-cream;
+        @apply outline-none ring-2 ring-honey-700 ring-offset-2 ring-offset-white;
     }
 
     [x-cloak] {
@@ -44,7 +44,7 @@
 
     /* Rendered Markdown from the admin (descriptions, blog posts, pages). */
     .prose-honey {
-        @apply text-bark-800 leading-relaxed;
+        @apply text-ink-800 leading-relaxed;
     }
 
     .prose-honey > * + * {

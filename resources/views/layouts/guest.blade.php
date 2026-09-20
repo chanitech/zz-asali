@@ -14,7 +14,7 @@
         @livewireStyles
     </head>
     <body>
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-cream">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-mist">
             <div>
                 <a href="/">
                     <x-application-logo class="h-16 w-16" />

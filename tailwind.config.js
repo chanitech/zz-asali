@@ -13,9 +13,9 @@ export default {
         extend: {
             colors: {
                 honey: {
-                    50: '#FFF9E8',
-                    100: '#FEF0C7',
-                    200: '#FDE08A',
+                    50: '#FFFBEB',
+                    100: '#FEF3C7',
+                    200: '#FDE68A',
                     300: '#FBCB4B',
                     400: '#F3B420',
                     500: '#E8A317',
@@ -23,23 +23,20 @@ export default {
                     700: '#9A5F0E',
                     800: '#7A4A12',
                 },
-                bark: {
-                    50: '#FBF6EF',
-                    100: '#F3E8D8',
-                    200: '#E4D0B3',
-                    300: '#CFAE82',
-                    400: '#B48653',
-                    500: '#8F6636',
-                    600: '#74502A',
-                    700: '#66431B',
-                    800: '#5A3A12',
-                    900: '#3D2609',
-                    950: '#261604',
+                ink: {
+                    50: '#F7F7F5',
+                    100: '#EFEFEC',
+                    200: '#E1E1DC',
+                    300: '#C9C9C2',
+                    400: '#8A8A82',
+                    500: '#6B6B64',
+                    600: '#5A5A54',
+                    700: '#44443F',
+                    800: '#2E2E2B',
+                    900: '#1F1F1F',
+                    950: '#121212',
                 },
-                cream: {
-                    DEFAULT: '#FFF8E7',
-                    100: '#FBEFD0',
-                },
+                mist: '#F7F7F5',
                 leaf: {
                     50: '#F2F8EC',
                     100: '#E0EFD3',
@@ -55,12 +52,11 @@ export default {
             },
             fontFamily: {
                 sans: defaultTheme.fontFamily.sans,
-                // System serif stack: warm headings without a webfont download.
-                display: ['"Iowan Old Style"', '"Palatino Linotype"', 'Palatino', 'Georgia', 'ui-serif', 'serif'],
+                display: defaultTheme.fontFamily.sans,
             },
             boxShadow: {
-                card: '0 1px 2px rgba(90, 58, 18, 0.06), 0 8px 24px -8px rgba(90, 58, 18, 0.14)',
-                lift: '0 2px 4px rgba(90, 58, 18, 0.08), 0 16px 32px -12px rgba(90, 58, 18, 0.24)',
+                card: '0 0 0 1px rgba(31, 31, 31, 0.05), 0 1px 2px rgba(31, 31, 31, 0.06), 0 8px 24px -8px rgba(31, 31, 31, 0.14)',
+                lift: '0 2px 4px rgba(31, 31, 31, 0.08), 0 16px 32px -12px rgba(31, 31, 31, 0.24)',
             },
         },
     },

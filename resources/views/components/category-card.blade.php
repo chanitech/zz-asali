@@ -9,7 +9,7 @@
     <div class="flex items-center justify-between gap-3 p-4">
         <h3 class="text-lg font-semibold leading-snug">{{ $category->name }}</h3>
         @isset($category->products_count)
-            <span class="shrink-0 text-sm text-bark-600">{{ $category->products_count }}</span>
+            <span class="shrink-0 text-sm text-ink-600">{{ $category->products_count }}</span>
         @endisset
     </div>
 </a>

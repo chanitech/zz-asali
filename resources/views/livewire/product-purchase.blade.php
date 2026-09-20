@@ -7,11 +7,11 @@
     @if (! $this->canBuy)
         <div class="rounded-2xl bg-leaf-50 p-5 ring-1 ring-leaf-200">
             <p class="font-semibold text-leaf-800">Wholesale accounts only</p>
-            <p class="mt-1 text-bark-700">This product is sold to approved trade customers. Apply for a wholesale account to see prices and order.</p>
+            <p class="mt-1 text-ink-700">This product is sold to approved trade customers. Apply for a wholesale account to see prices and order.</p>
             <x-button class="mt-4" variant="dark" :href="Route::has('wholesale.create') ? route('wholesale.create') : route('login')">Apply for wholesale</x-button>
         </div>
     @elseif ($variant === null)
-        <p class="rounded-2xl bg-bark-100 p-5 font-medium">This product is not available right now.</p>
+        <p class="rounded-2xl bg-ink-100 p-5 font-medium">This product is not available right now.</p>
     @else
         <div>
             <p class="text-3xl" aria-live="polite">
@@ -33,15 +33,15 @@
 
         @if ($variants->count() > 1)
             <fieldset class="mt-6">
-                <legend class="text-sm font-semibold uppercase tracking-widest text-bark-600">Size</legend>
+                <legend class="text-sm font-semibold uppercase tracking-widest text-ink-600">Size</legend>
                 <div class="mt-3 flex flex-wrap gap-2" role="radiogroup">
                     @foreach ($variants as $option)
                         <button type="button" wire:click="selectVariant({{ $option->id }})" wire:key="variant-{{ $option->id }}"
                                 role="radio" aria-checked="{{ $option->id === $variant->id ? 'true' : 'false' }}"
                                 @class([
                                     'min-h-12 rounded-full px-5 font-medium transition-colors',
-                                    'bg-bark-800 text-white' => $option->id === $variant->id,
-                                    'bg-white text-bark-800 ring-1 ring-inset ring-bark-200 hover:ring-bark-500' => $option->id !== $variant->id,
+                                    'bg-ink-800 text-white' => $option->id === $variant->id,
+                                    'bg-white text-ink-800 ring-1 ring-inset ring-ink-200 hover:ring-ink-500' => $option->id !== $variant->id,
                                     'opacity-60' => ! $option->isInStock(),
                                 ])>
                             {{ $option->label }}
@@ -55,13 +55,13 @@
         @endif
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
-            <div class="inline-flex items-center rounded-full bg-white ring-1 ring-inset ring-bark-200" role="group" aria-label="Quantity">
-                <button type="button" wire:click="decrement" @disabled($quantity <= 1 || ! $variant->isInStock()) class="inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-bark-100 disabled:opacity-40" aria-label="Decrease quantity">
+            <div class="inline-flex items-center rounded-full bg-white ring-1 ring-inset ring-ink-200" role="group" aria-label="Quantity">
+                <button type="button" wire:click="decrement" @disabled($quantity <= 1 || ! $variant->isInStock()) class="inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-ink-100 disabled:opacity-40" aria-label="Decrease quantity">
                     <x-ui.icon name="minus" class="h-5 w-5" />
                 </button>
                 <input type="number" wire:model.blur="quantity" min="1" max="{{ $this->maxQuantity }}" @disabled(! $variant->isInStock()) aria-label="Quantity"
                        class="w-14 border-0 bg-transparent p-0 text-center text-lg font-semibold focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
-                <button type="button" wire:click="increment" @disabled($quantity >= $this->maxQuantity || ! $variant->isInStock()) class="inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-bark-100 disabled:opacity-40" aria-label="Increase quantity">
+                <button type="button" wire:click="increment" @disabled($quantity >= $this->maxQuantity || ! $variant->isInStock()) class="inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-ink-100 disabled:opacity-40" aria-label="Increase quantity">
                     <x-ui.icon name="plus" class="h-5 w-5" />
                 </button>
             </div>
@@ -88,7 +88,7 @@
                 </table>
             </div>
         @elseif ($this->tiers->isNotEmpty() && Route::has('wholesale.create'))
-            <p class="mt-5 text-sm text-bark-600">
+            <p class="mt-5 text-sm text-ink-600">
                 Buying {{ $this->tiers->min('min_quantity') }} or more?
                 <a href="{{ route('wholesale.create') }}" class="font-semibold text-honey-800 underline underline-offset-2">Ask about wholesale pricing</a>.
             </p>
