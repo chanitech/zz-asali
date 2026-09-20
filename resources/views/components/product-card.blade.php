@@ -1,0 +1,50 @@
+@props(['product'])
+
+@php
+    $variants = $product->variants;
+    $inStock = $product->in_stock;
+    $onSale = $variants->contains(fn ($variant) => $variant->isOnSale());
+    $from = $product->price_from;
+@endphp
+
+<article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift') }}>
+    <div class="relative aspect-square overflow-hidden bg-honey-50">
+        <div class="h-full w-full transition duration-300 group-hover:scale-105">
+            <x-product-image :product="$product" />
+        </div>
+
+        <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            @unless ($inStock)
+                <x-badge tone="bark">Sold out</x-badge>
+            @else
+                @if ($onSale)
+                    <x-badge tone="red">Sale</x-badge>
+                @endif
+                @if ($product->is_wholesale_only)
+                    <x-badge tone="leaf">Wholesale</x-badge>
+                @endif
+            @endunless
+        </div>
+    </div>
+
+    <div class="flex flex-1 flex-col gap-1.5 p-4 sm:p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-honey-700">{{ $product->category->name }}</p>
+
+        <h3 class="text-lg font-semibold leading-snug">
+            <a href="{{ route('products.show', $product) }}" class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-honey-700">{{ $product->name }}</a>
+        </h3>
+
+        @if ($product->rating_count > 0)
+            <x-rating-stars :rating="$product->rating_average" :count="$product->rating_count" />
+        @endif
+
+        <p class="mt-auto pt-2 text-bark-800">
+            @if ($from !== null)
+                @if ($variants->count() > 1)
+                    <span class="text-sm text-bark-600">From</span>
+                @endif
+                <x-price :amount="$from" class="ml-1 text-lg" />
+            @endif
+        </p>
+    </div>
+</article>

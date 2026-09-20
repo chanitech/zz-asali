@@ -1,7 +1,6 @@
+import { Alpine, Livewire } from '../../vendor/livewire/livewire/dist/livewire.esm';
 
-
-import Alpine from 'alpinejs';
-
+// Livewire bundles its own Alpine; starting a second copy would conflict.
 window.Alpine = Alpine;
 
-Alpine.start();
+Livewire.start();

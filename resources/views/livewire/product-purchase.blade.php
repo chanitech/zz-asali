@@ -1,0 +1,97 @@
+@php
+    $variant = $this->variant;
+    $variants = $this->variants;
+@endphp
+
+<div>
+    @if (! $this->canBuy)
+        <div class="rounded-2xl bg-leaf-50 p-5 ring-1 ring-leaf-200">
+            <p class="font-semibold text-leaf-800">Wholesale accounts only</p>
+            <p class="mt-1 text-bark-700">This product is sold to approved trade customers. Apply for a wholesale account to see prices and order.</p>
+            <x-button class="mt-4" variant="dark" :href="Route::has('wholesale.create') ? route('wholesale.create') : route('login')">Apply for wholesale</x-button>
+        </div>
+    @elseif ($variant === null)
+        <p class="rounded-2xl bg-bark-100 p-5 font-medium">This product is not available right now.</p>
+    @else
+        <div>
+            <p class="text-3xl" aria-live="polite">
+                <x-price :amount="$this->unitPrice" :compare-at="$this->isWholesaleBuyer && $this->unitPrice < $variant->price ? $variant->price : $variant->compare_at_price" />
+                @if ($this->isWholesaleBuyer && $this->unitPrice < $variant->price)
+                    <x-badge tone="leaf" class="ml-2 align-middle">Trade price</x-badge>
+                @endif
+            </p>
+
+            @if ($variant->isInStock())
+                <p class="mt-2 flex items-center gap-2 text-sm font-medium {{ $variant->isLowStock() ? 'text-honey-800' : 'text-leaf-700' }}">
+                    <x-ui.icon name="check" class="h-4 w-4" />
+                    {{ $variant->isLowStock() ? 'Only '.$variant->stock.' left in stock' : 'In stock' }}
+                </p>
+            @else
+                <p class="mt-2 text-sm font-medium text-red-800">Sold out</p>
+            @endif
+        </div>
+
+        @if ($variants->count() > 1)
+            <fieldset class="mt-6">
+                <legend class="text-sm font-semibold uppercase tracking-widest text-bark-600">Size</legend>
+                <div class="mt-3 flex flex-wrap gap-2" role="radiogroup">
+                    @foreach ($variants as $option)
+                        <button type="button" wire:click="selectVariant({{ $option->id }})" wire:key="variant-{{ $option->id }}"
+                                role="radio" aria-checked="{{ $option->id === $variant->id ? 'true' : 'false' }}"
+                                @class([
+                                    'min-h-12 rounded-full px-5 font-medium transition-colors',
+                                    'bg-bark-800 text-white' => $option->id === $variant->id,
+                                    'bg-white text-bark-800 ring-1 ring-inset ring-bark-200 hover:ring-bark-500' => $option->id !== $variant->id,
+                                    'opacity-60' => ! $option->isInStock(),
+                                ])>
+                            {{ $option->label }}
+                            @unless ($option->isInStock())
+                                <span class="sr-only">(sold out)</span>
+                            @endunless
+                        </button>
+                    @endforeach
+                </div>
+            </fieldset>
+        @endif
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+            <div class="inline-flex items-center rounded-full bg-white ring-1 ring-inset ring-bark-200" role="group" aria-label="Quantity">
+                <button type="button" wire:click="decrement" @disabled($quantity <= 1 || ! $variant->isInStock()) class="inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-bark-100 disabled:opacity-40" aria-label="Decrease quantity">
+                    <x-ui.icon name="minus" class="h-5 w-5" />
+                </button>
+                <input type="number" wire:model.blur="quantity" min="1" max="{{ $this->maxQuantity }}" @disabled(! $variant->isInStock()) aria-label="Quantity"
+                       class="w-14 border-0 bg-transparent p-0 text-center text-lg font-semibold focus:ring-0 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none">
+                <button type="button" wire:click="increment" @disabled($quantity >= $this->maxQuantity || ! $variant->isInStock()) class="inline-flex h-12 w-12 items-center justify-center rounded-full hover:bg-bark-100 disabled:opacity-40" aria-label="Increase quantity">
+                    <x-ui.icon name="plus" class="h-5 w-5" />
+                </button>
+            </div>
+
+            <x-button size="lg" class="min-w-48 flex-1 sm:flex-none" disabled title="The cart opens with the checkout update">
+                <x-ui.icon name="bag" class="h-5 w-5" /> Add to cart
+            </x-button>
+        </div>
+
+        @if ($this->isWholesaleBuyer && $this->tiers->isNotEmpty())
+            <div class="mt-6 overflow-hidden rounded-2xl bg-leaf-50 ring-1 ring-leaf-200">
+                <p class="px-4 pt-3 text-sm font-semibold uppercase tracking-widest text-leaf-800">Wholesale pricing</p>
+                <table class="mt-2 w-full text-left text-sm">
+                    <caption class="sr-only">Wholesale price tiers for {{ $variant->label }}</caption>
+                    <thead class="sr-only"><tr><th scope="col">Quantity</th><th scope="col">Price each</th></tr></thead>
+                    <tbody class="divide-y divide-leaf-100">
+                        @foreach ($this->tiers as $tier)
+                            <tr>
+                                <th scope="row" class="px-4 py-2 font-medium">{{ $tier->min_quantity }}+ units</th>
+                                <td class="px-4 py-2 text-right"><x-price :amount="$tier->price" /></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @elseif ($this->tiers->isNotEmpty() && Route::has('wholesale.create'))
+            <p class="mt-5 text-sm text-bark-600">
+                Buying {{ $this->tiers->min('min_quantity') }} or more?
+                <a href="{{ route('wholesale.create') }}" class="font-semibold text-honey-800 underline underline-offset-2">Ask about wholesale pricing</a>.
+            </p>
+        @endif
+    @endif
+</div>

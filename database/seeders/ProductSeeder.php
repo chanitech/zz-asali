@@ -41,7 +41,7 @@ class ProductSeeder extends Seeder
                     'category_id' => $categories[$categorySlug],
                     'name' => $data['name'],
                     'short_description' => $data['short'],
-                    'description' => $this->paragraphs($data['description']),
+                    'description' => $data['description'],
                     'origin' => $data['origin'] ?? null,
                     'tasting_notes' => $data['tasting'] ?? null,
                     'nutrition' => $data['nutrition'] ?? null,
@@ -453,13 +453,6 @@ class ProductSeeder extends Seeder
                 ],
             ],
         ];
-    }
-
-    private function paragraphs(string $text): string
-    {
-        return collect(explode("\n\n", $text))
-            ->map(fn (string $p) => '<p>'.e($p).'</p>')
-            ->implode('');
     }
 
     private function round500(float|int $value, bool $floor = false): int

@@ -54,6 +54,14 @@ class Review extends Model
         return $this->belongsTo(Order::class);
     }
 
+    /** "Amina J.": first name and last initial, so reviews don't publish full names. */
+    public function authorName(): string
+    {
+        $parts = preg_split('/\s+/', trim($this->user->name ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: ['Customer'];
+
+        return count($parts) > 1 ? $parts[0].' '.mb_substr(end($parts), 0, 1).'.' : $parts[0];
+    }
+
     /** Moderation goes through here because `status` is not mass-assignable. */
     public function moderate(ReviewStatus $status): void
     {

@@ -16,7 +16,7 @@ class BlogPostFactory extends Factory
             'title' => fake()->unique()->sentence(6),
             'category' => fake()->randomElement(['Honey Knowledge', 'Recipes', 'Beekeeping']),
             'excerpt' => fake()->sentence(18),
-            'body' => '<p>'.implode('</p><p>', fake()->paragraphs(4)).'</p>',
+            'body' => implode("\n\n", fake()->paragraphs(4)),
             'is_published' => true,
             'published_at' => now()->subDays(fake()->numberBetween(1, 60)),
         ];

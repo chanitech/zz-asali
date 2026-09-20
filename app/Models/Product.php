@@ -102,6 +102,61 @@ class Product extends Model implements HasMedia
             ->whereHas('category', fn (Builder $q) => $q->where('is_active', true));
     }
 
+    /**
+     * Wholesale-only products are listed to approved wholesale accounts alone.
+     */
+    public function scopeVisibleTo(Builder $query, ?User $user): void
+    {
+        if (! $user?->isWholesale()) {
+            $query->where('products.is_wholesale_only', false);
+        }
+    }
+
+    /**
+     * Loads everything a product card renders, in a fixed number of queries.
+     */
+    public function scopeForCards(Builder $query): void
+    {
+        $query->with([
+            'category:id,name,slug',
+            'variants' => fn ($variants) => $variants->where('is_active', true),
+            'media',
+        ]);
+    }
+
+    /**
+     * Matches whole words and word prefixes in the name and descriptions (FULLTEXT),
+     * and any substring of the name. The name match also covers words shorter than
+     * InnoDB's minimum indexed token size.
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        $term = trim($term);
+        $prefixes = collect(preg_split('/[^\p{L}\p{N}]+/u', $term, -1, PREG_SPLIT_NO_EMPTY))
+            ->filter(fn (string $word) => mb_strlen($word) >= 3)
+            ->map(fn (string $word) => '+'.$word.'*')
+            ->implode(' ');
+
+        $query->where(function (Builder $query) use ($term, $prefixes) {
+            if ($prefixes !== '') {
+                $query->whereRaw('MATCH(products.name, products.short_description, products.description) AGAINST (? IN BOOLEAN MODE)', [$prefixes]);
+            }
+
+            $query->orWhere('products.name', 'like', '%'.addcslashes($term, '%_\\').'%');
+        });
+    }
+
+    public function scopeOrderByRelevance(Builder $query, string $term): void
+    {
+        $query->orderByRaw('MATCH(products.name, products.short_description, products.description) AGAINST (? IN NATURAL LANGUAGE MODE) DESC', [trim($term)]);
+    }
+
+    /** Whether shoppers can see this product: it and its category are switched on. */
+    public function isPublished(): bool
+    {
+        return $this->is_active && $this->category->is_active;
+    }
+
     public function scopeFeatured(Builder $query): void
     {
         $query->where('is_featured', true);

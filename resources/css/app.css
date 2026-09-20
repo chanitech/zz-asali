@@ -1,3 +1,81 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    html {
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        @apply bg-cream text-bark-900 antialiased;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display text-bark-900;
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-honey-700 ring-offset-2 ring-offset-cream;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *, ::before, ::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Subtle hexagon tiling used behind heroes and section bands. */
+    .bg-honeycomb {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0 34L0 84V50l28-16 28 16v34L28 100z' fill='none' stroke='%23E8A317' stroke-opacity='0.18' stroke-width='1.5'/%3E%3C/svg%3E");
+        background-size: 56px 100px;
+    }
+
+    /* Rendered Markdown from the admin (descriptions, blog posts, pages). */
+    .prose-honey {
+        @apply text-bark-800 leading-relaxed;
+    }
+
+    .prose-honey > * + * {
+        @apply mt-4;
+    }
+
+    .prose-honey h2 {
+        @apply mt-8 text-2xl font-semibold;
+    }
+
+    .prose-honey h3 {
+        @apply mt-6 text-xl font-semibold;
+    }
+
+    .prose-honey a {
+        @apply text-honey-700 underline underline-offset-2 hover:text-honey-800;
+    }
+
+    .prose-honey ul {
+        @apply list-disc space-y-1 pl-6;
+    }
+
+    .prose-honey ol {
+        @apply list-decimal space-y-1 pl-6;
+    }
+
+    .prose-honey blockquote {
+        @apply border-l-4 border-honey-400 pl-4 italic;
+    }
+
+    .prose-honey img {
+        @apply rounded-2xl;
+    }
+}

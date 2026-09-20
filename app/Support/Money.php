@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
+
 /**
  * Money is stored as an integer in the currency's smallest unit. This class
  * converts to and from display values and formats them for the storefront.
