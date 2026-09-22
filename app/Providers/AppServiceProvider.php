@@ -4,7 +4,11 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Services\Cart\CartService;
+use App\Services\Sms\LogSmsSender;
+use App\Services\Sms\SmsSender;
+use App\Services\WishlistService;
 use App\View\Composers\ShopComposer;
+use App\View\Composers\WishlistComposer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -19,6 +23,10 @@ class AppServiceProvider extends ServiceProvider
     {
         // Scoped: one instance per request, so cart state never leaks between requests.
         $this->app->scoped(CartService::class);
+        $this->app->scoped(WishlistService::class);
+
+        // Replace with a real provider's sender when one is chosen.
+        $this->app->bind(SmsSender::class, LogSmsSender::class);
     }
 
     /**
@@ -36,5 +44,7 @@ class AppServiceProvider extends ServiceProvider
             ['home', 'components.shop-layout', 'components.shop.header', 'components.shop.footer'],
             ShopComposer::class,
         );
+
+        View::composer(['components.product-card', 'products.show'], WishlistComposer::class);
     }
 }

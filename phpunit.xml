@@ -27,6 +27,13 @@
         <env name="DB_DATABASE" value="honeypro_test"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="PAYMENTS_COD" value="true"/>
+        <env name="PAYMENTS_MANUAL" value="false"/>
+        <env name="PAYMENTS_ONLINE" value="false"/>
+        <env name="PAYMENTS_ONLINE_GATEWAY" value="flutterwave"/>
+        <env name="FLUTTERWAVE_SECRET_KEY" value=""/>
+        <env name="FLUTTERWAVE_SECRET_HASH" value=""/>
+        <env name="SMS_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

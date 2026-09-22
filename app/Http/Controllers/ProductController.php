@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\Reviews\ReviewEligibility;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function show(Product $product): View
+    public function show(Product $product, ReviewEligibility $eligibility): View
     {
         $user = auth()->user();
 
@@ -27,6 +28,12 @@ class ProductController extends Controller
 
         return view('products.show', [
             'product' => $product,
+            'reviewState' => match (true) {
+                $user === null => 'guest',
+                $eligibility->alreadyReviewed($user, $product) => 'reviewed',
+                $eligibility->orderFor($user, $product) !== null => 'can',
+                default => 'ineligible',
+            },
             'whatsappUrl' => $whatsapp ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode("Hello! I'd like to ask about {$product->name}.") : null,
             'reviews' => $product->reviews()->approved()->with('user:id,name')->latest()->limit(10)->get(),
             'ratingBreakdown' => $product->reviews()->approved()

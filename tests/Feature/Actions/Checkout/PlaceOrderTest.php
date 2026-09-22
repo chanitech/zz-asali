@@ -433,13 +433,13 @@ class PlaceOrderTest extends TestCase
         $this->place($cart, $this->details($zone, ['email' => 'AMINA@example.com']));
     }
 
-    public function test_only_cash_on_delivery_is_accepted_for_now(): void
+    public function test_rejects_a_payment_method_that_is_switched_off(): void
     {
         $zone = $this->darZone();
         $cart = $this->cartFor(null, [[$this->variant(), 1]]);
 
         $this->expectException(CheckoutException::class);
-        $this->expectExceptionMessage('That payment method is not available yet.');
+        $this->expectExceptionMessage('That payment method is not available.');
 
         $this->place($cart, $this->details($zone, ['paymentMethod' => PaymentMethod::Card]));
     }

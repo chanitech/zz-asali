@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The guest cart token is a random identifier, not a secret worth encrypting.
         $middleware->encryptCookies(except: ['cart_token']);
+
+        // Provider webhooks cannot carry our CSRF token; each gateway authenticates its own.
+        $middleware->validateCsrfTokens(except: ['webhooks/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

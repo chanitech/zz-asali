@@ -53,7 +53,10 @@
             {{-- Buy box --}}
             <div>
                 <a href="{{ route('categories.show', $category) }}" class="text-sm font-semibold uppercase tracking-widest text-honey-700 hover:text-honey-800">{{ $category->name }}</a>
-                <h1 class="mt-2 text-4xl font-semibold leading-tight sm:text-5xl">{{ $product->name }}</h1>
+                <div class="mt-2 flex items-start justify-between gap-4">
+                    <h1 class="text-4xl font-semibold leading-tight sm:text-5xl">{{ $product->name }}</h1>
+                    <x-wishlist-button :product="$product" :active="in_array($product->id, $wishlistIds, true)" class="shrink-0" />
+                </div>
 
                 @if ($product->rating_count > 0)
                     <a href="#reviews" class="mt-3 inline-flex"><x-rating-stars :rating="$product->rating_average" :count="$product->rating_count" /></a>
@@ -116,7 +119,22 @@
 
         {{-- Reviews --}}
         <section id="reviews" class="mt-16" aria-labelledby="reviews-heading">
-            <h2 id="reviews-heading" class="text-3xl font-semibold">Customer reviews</h2>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="reviews-heading" class="text-3xl font-semibold">Customer reviews</h2>
+                @switch ($reviewState)
+                    @case('can')
+                        <x-button variant="secondary" :href="route('products.reviews.create', $product)">Write a review</x-button>
+                        @break
+                    @case('reviewed')
+                        <p class="text-ink-600">You've reviewed this product. Thank you!</p>
+                        @break
+                    @case('guest')
+                        <p class="text-ink-600"><a href="{{ route('login') }}" class="font-medium text-honey-800 underline underline-offset-2">Sign in</a> to review products you've bought.</p>
+                        @break
+                    @default
+                        <p class="text-ink-600">Only customers who have received this product can review it.</p>
+                @endswitch
+            </div>
 
             @if ($totalReviews > 0)
                 <div class="mt-6 grid gap-8 lg:grid-cols-3">

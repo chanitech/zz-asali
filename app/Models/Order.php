@@ -11,13 +11,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
 #[Guarded([])]
 #[RouteKey('number')]
 class Order extends Model
 {
-    use HasFactory;
+    use HasFactory, Notifiable;
 
     /** Mirrors the column defaults so a freshly created model matches what the database holds. */
     protected $attributes = [
@@ -105,6 +106,17 @@ class Order extends Model
     public function shippingMethod(): BelongsTo
     {
         return $this->belongsTo(ShippingMethod::class);
+    }
+
+    /** Orders are notified at the address and number the customer gave, guest or not. */
+    public function routeNotificationForMail(): string
+    {
+        return $this->customer_email;
+    }
+
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->customer_phone;
     }
 
     public function isPaid(): bool

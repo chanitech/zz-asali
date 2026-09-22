@@ -2,14 +2,20 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Tests\Concerns\BuildsCarts;
 use Tests\TestCase;
 
 class OrderConfirmationControllerTest extends TestCase
 {
-    use RefreshDatabase;
+    use BuildsCarts, RefreshDatabase;
 
     public function test_a_guest_can_open_their_order_with_the_link_they_were_given(): void
     {
@@ -91,5 +97,107 @@ class OrderConfirmationControllerTest extends TestCase
             ->assertDontSee('<img src=x onerror', false)
             ->assertDontSee('<b>Bold</b>', false)
             ->assertSee('&lt;script&gt;alert(', false);
+    }
+
+    public function test_an_order_waiting_for_payment_offers_to_pay_and_says_how_long_it_is_held(): void
+    {
+        $this->enableOnlinePayments();
+        $order = $this->placedOrder(method: PaymentMethod::MobileMoney);
+
+        $this->get(route('orders.confirmation', $order))
+            ->assertSeeText('Almost there, Amina!')
+            ->assertSeeText('It is confirmed once we receive your payment.')
+            ->assertSeeText("We'll hold your items until")
+            ->assertSee(route('orders.payments.store', $order), false)
+            ->assertSeeText('Mobile money')
+            ->assertSeeText('Card')
+            ->assertDontSeeText('Payment received');
+    }
+
+    public function test_a_paid_order_shows_the_payment_as_received_and_no_pay_button(): void
+    {
+        $order = Order::factory()->guest()->create(['status' => OrderStatus::Paid, 'payment_status' => PaymentStatus::Paid, 'payment_method' => PaymentMethod::MobileMoney]);
+
+        $this->get(route('orders.confirmation', $order))
+            ->assertSeeText('Payment received. Thank you!')
+            ->assertDontSee(route('orders.payments.store', $order), false);
+    }
+
+    public function test_a_cancelled_order_says_it_is_no_longer_active(): void
+    {
+        $order = Order::factory()->guest()->awaitingPayment()->create(['status' => OrderStatus::Cancelled]);
+
+        $this->get(route('orders.confirmation', $order))
+            ->assertSeeText('This order was cancelled')
+            ->assertDontSee(route('orders.payments.store', $order), false);
+    }
+
+    public function test_after_a_failed_attempt_the_shopper_is_invited_to_try_again(): void
+    {
+        $this->enableOnlinePayments();
+        $order = $this->placedOrder(method: PaymentMethod::MobileMoney);
+        $order->payments()->sole()->update(['status' => PaymentStatus::Failed]);
+
+        $this->get(route('orders.confirmation', $order))->assertSeeText('Try again with');
+    }
+
+    public function test_shows_manual_payment_instructions(): void
+    {
+        config(['payments.methods.manual_mobile_money' => ['enabled' => true, 'gateway' => 'manual']]);
+        $order = $this->placedOrder(method: PaymentMethod::ManualMobileMoney);
+        $payment = $order->payments()->sole();
+        $payment->update(['payload' => ['instructions' => 'Send TSh 15,000 to Lipa Namba 123456.']]);
+
+        $this->get(route('orders.confirmation', $order))->assertSeeText('Send TSh 15,000 to Lipa Namba 123456.');
+    }
+
+    public function test_shows_a_payment_error_carried_over_from_a_failed_start(): void
+    {
+        $order = Order::factory()->guest()->awaitingPayment()->create();
+
+        $this->withSession(['payment_error' => 'We could not reach the payment provider.'])
+            ->get(route('orders.confirmation', $order))
+            ->assertSeeText('We could not reach the payment provider.');
+    }
+
+    public function test_returning_from_the_provider_confirms_the_payment_without_waiting_for_the_webhook(): void
+    {
+        Notification::fake();
+        Http::preventStrayRequests();
+        config([
+            'payments.methods.mobile_money' => ['enabled' => true, 'gateway' => 'flutterwave'],
+            'payments.flutterwave.secret_key' => 'FLWSECK_TEST-abc',
+            'payments.flutterwave.base_url' => 'https://api.flutterwave.test/v3',
+        ]);
+        $order = $this->placedOrder(method: PaymentMethod::MobileMoney);
+        $payment = $order->payments()->sole();
+        Http::fake(['*' => Http::response(['status' => 'success', 'data' => ['id' => 5, 'status' => 'successful', 'amount' => $payment->amount, 'currency' => $payment->currency]])]);
+
+        $this->get(route('orders.confirmation', ['order' => $order, 'return' => 1]))
+            ->assertSeeText('Payment received. Thank you!');
+
+        $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
+    }
+
+    public function test_the_provider_is_only_asked_when_the_shopper_returns(): void
+    {
+        Http::preventStrayRequests();
+        config(['payments.methods.mobile_money' => ['enabled' => true, 'gateway' => 'flutterwave'], 'payments.flutterwave.secret_key' => 'FLWSECK_TEST-abc']);
+        $order = $this->placedOrder(method: PaymentMethod::MobileMoney);
+
+        $this->get(route('orders.confirmation', $order))->assertOk();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_a_paid_order_does_not_bother_the_provider_on_return(): void
+    {
+        Http::preventStrayRequests();
+        $order = Order::factory()->guest()->create(['payment_status' => PaymentStatus::Paid, 'payment_method' => PaymentMethod::MobileMoney]);
+        Payment::factory()->forOrder($order, 'flutterwave')->paid()->create();
+
+        $this->get(route('orders.confirmation', ['order' => $order, 'return' => 1]))->assertOk();
+
+        Http::assertNothingSent();
     }
 }

@@ -4,10 +4,14 @@ namespace App\Livewire;
 
 use App\Actions\Checkout\CheckoutDetails;
 use App\Actions\Checkout\PlaceOrder;
+use App\Actions\Payments\StartPayment;
 use App\Enums\PaymentMethod;
 use App\Exceptions\CheckoutException;
+use App\Exceptions\PaymentException;
 use App\Models\Address;
+use App\Models\Order;
 use App\Models\ShippingMethod;
+use App\Payments\GatewayManager;
 use App\Services\Cart\CartService;
 use App\Services\Cart\CartSummary;
 use App\Services\Checkout\ShippingCalculator;
@@ -42,7 +46,7 @@ class Checkout extends Component
 
     public ?int $shippingMethodId = null;
 
-    public string $paymentMethod = 'cod';
+    public string $paymentMethod = '';
 
     public string $notes = '';
 
@@ -54,6 +58,7 @@ class Checkout extends Component
     public function mount(CartService $cart): mixed
     {
         $this->changes = $cart->reconcile();
+        $this->paymentMethod = ($this->paymentMethods[0] ?? null)?->value ?? '';
 
         if ($cart->summary()->isEmpty()) {
             return $this->redirectRoute('cart.index');
@@ -125,6 +130,31 @@ class Checkout extends Component
 
         $this->dispatch('cart-updated');
 
+        return $this->continueToPayment($order);
+    }
+
+    /**
+     * Online methods hand the shopper to the provider's page; everything else goes to the order page.
+     * If the provider cannot be reached the order is kept, and the shopper can retry from there.
+     */
+    private function continueToPayment(Order $order): mixed
+    {
+        $method = $order->payment_method;
+
+        if ($method->isOnline() || $method === PaymentMethod::ManualMobileMoney) {
+            try {
+                $initiation = app(StartPayment::class)->initiate($order->payments()->latest('id')->firstOrFail());
+            } catch (PaymentException $e) {
+                session()->flash('payment_error', $e->getMessage());
+
+                return $this->redirectRoute('orders.confirmation', $order);
+            }
+
+            if ($initiation->redirectUrl !== null) {
+                return $this->redirect($initiation->redirectUrl);
+            }
+        }
+
         return $this->redirectRoute('orders.confirmation', $order);
     }
 
@@ -178,7 +208,7 @@ class Checkout extends Component
     #[Computed]
     public function paymentMethods(): array
     {
-        return [PaymentMethod::CashOnDelivery];
+        return app(GatewayManager::class)->enabledMethods();
     }
 
     /**

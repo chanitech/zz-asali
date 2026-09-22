@@ -40,6 +40,10 @@
         <x-shop.header />
 
         <main id="main" class="flex-1">
+            @if (session('status') && ! request()->routeIs('account.*', 'profile.*'))
+                <p class="mx-auto mt-6 max-w-7xl rounded-2xl bg-leaf-50 px-4 py-3 font-medium text-leaf-800 sm:mx-6 lg:mx-auto lg:px-8" role="status">{{ session('status') }}</p>
+            @endif
+
             {{ $slot }}
         </main>
 

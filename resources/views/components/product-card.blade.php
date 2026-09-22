@@ -13,6 +13,8 @@
             <x-product-image :product="$product" />
         </div>
 
+        <x-wishlist-button :product="$product" :active="in_array($product->id, $wishlistIds ?? [], true)" class="absolute right-3 top-3 z-10" />
+
         <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
             @unless ($inStock)
                 <x-badge tone="ink">Sold out</x-badge>

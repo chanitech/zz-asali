@@ -35,6 +35,12 @@ class Setting extends Model
         return static::values()[$key] ?? $default;
     }
 
+    /** Where the shop's own alerts (new orders, late payments) are emailed. */
+    public static function shopEmail(): string
+    {
+        return (string) (static::value('contact.email') ?: config('mail.from.address'));
+    }
+
     public static function put(string $key, mixed $value, string $group = 'general'): void
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value, 'group' => $group]);

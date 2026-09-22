@@ -15,9 +15,13 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\ShippingMethod;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Notifications\NewOrderAlert;
+use App\Notifications\OrderPlaced;
+use App\Payments\GatewayManager;
 use App\Services\Cart\Availability;
 use App\Services\Checkout\CouponService;
 use App\Services\Checkout\ShippingCalculator;
@@ -25,6 +29,7 @@ use App\Services\Pricing\OrderTotals;
 use App\Services\Pricing\PriceCalculator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Turns a cart into an order. Everything happens in one transaction and nothing the browser
@@ -38,6 +43,7 @@ class PlaceOrder
         private readonly Availability $availability,
         private readonly CouponService $coupons,
         private readonly ShippingCalculator $shipping,
+        private readonly GatewayManager $gateways,
     ) {}
 
     /**
@@ -45,7 +51,7 @@ class PlaceOrder
      */
     public function handle(Cart $cart, CheckoutDetails $details, ?User $user = null): Order
     {
-        return DB::transaction(function () use ($cart, $details, $user) {
+        $order = DB::transaction(function () use ($cart, $details, $user) {
             // Locking the cart makes a double submit wait, then find the cart already consumed.
             $cart = Cart::query()->whereKey($cart->id)->lockForUpdate()->first()
                 ?? throw new CheckoutException('Your cart is empty.');
@@ -81,6 +87,11 @@ class PlaceOrder
 
             return $order->load('items');
         });
+
+        $order->notify(new OrderPlaced($order));
+        Notification::route('mail', Setting::shopEmail())->notify(new NewOrderAlert($order));
+
+        return $order;
     }
 
     /**
@@ -179,8 +190,8 @@ class PlaceOrder
 
     private function assertPaymentMethod(PaymentMethod $method): void
     {
-        if ($method !== PaymentMethod::CashOnDelivery) {
-            throw new CheckoutException('That payment method is not available yet.');
+        if (! $this->gateways->isEnabled($method)) {
+            throw new CheckoutException('That payment method is not available.');
         }
     }
 
@@ -208,6 +219,7 @@ class PlaceOrder
             'notes' => $details->notes,
             'is_wholesale' => (bool) $user?->isWholesale(),
             'placed_at' => now(),
+            'expires_at' => $this->gateways->expiryFor($details->paymentMethod),
         ]);
     }
 
@@ -250,7 +262,7 @@ class PlaceOrder
     {
         Payment::query()->create([
             'order_id' => $order->id,
-            'gateway' => 'cod',
+            'gateway' => $this->gateways->gatewayFor($order->payment_method)->key(),
             'method' => $order->payment_method,
             'reference' => $order->number.'-1',
             'status' => PaymentStatus::Pending,

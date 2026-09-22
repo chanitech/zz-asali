@@ -7,6 +7,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -77,6 +78,28 @@ class OrderFactory extends Factory
                 'total' => $subtotal + $order->shipping_total + $order->tax_total - $order->discount_total,
             ]);
         });
+    }
+
+    /** An online order waiting to be paid, holding its stock until it expires. */
+    public function awaitingPayment(PaymentMethod $method = PaymentMethod::MobileMoney): static
+    {
+        return $this->state([
+            'status' => OrderStatus::Pending,
+            'payment_status' => PaymentStatus::Unpaid,
+            'payment_method' => $method,
+            'expires_at' => now()->addMinutes(30),
+        ]);
+    }
+
+    /** Adds one pending payment attempt for the order's current total. Call after items are added. */
+    public function withPayment(string $gateway = 'fake'): static
+    {
+        return $this->afterCreating(fn (Order $order) => Payment::factory()->forOrder($order->refresh(), $gateway)->create());
+    }
+
+    public function expired(): static
+    {
+        return $this->state(['expires_at' => now()->subMinute()]);
     }
 
     public function status(OrderStatus $status): static

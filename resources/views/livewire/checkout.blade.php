@@ -108,20 +108,25 @@
 
             <section class="rounded-3xl bg-white p-6 shadow-card" aria-labelledby="payment-heading">
                 <h2 id="payment-heading" class="text-xl font-semibold">Payment</h2>
-                <fieldset class="mt-4 space-y-3">
-                    <legend class="sr-only">Payment method</legend>
-                    @foreach ($this->paymentMethods as $method)
-                        <label wire:key="payment-{{ $method->value }}" class="flex cursor-pointer items-center gap-4 rounded-2xl p-4 ring-1 ring-inset ring-ink-300 has-[:checked]:bg-honey-50 has-[:checked]:ring-2 has-[:checked]:ring-honey-700">
-                            <input type="radio" wire:model="paymentMethod" value="{{ $method->value }}" class="h-5 w-5 border-ink-400 text-honey-700 focus:ring-honey-700">
-                            <span class="flex-1">
-                                <span class="block font-semibold">{{ $method->getLabel() }}</span>
-                                @if ($method === \App\Enums\PaymentMethod::CashOnDelivery)
-                                    <span class="block text-sm text-ink-600">Pay in cash when your order arrives.</span>
-                                @endif
-                            </span>
-                        </label>
-                    @endforeach
-                </fieldset>
+                @if (count($this->paymentMethods) === 0)
+                    <p class="mt-4 font-medium text-red-800" role="alert">We can't take payments right now. Please contact us to place your order.</p>
+                @else
+                    <fieldset class="mt-4 space-y-3">
+                        <legend class="sr-only">Payment method</legend>
+                        @foreach ($this->paymentMethods as $method)
+                            <label wire:key="payment-{{ $method->value }}" class="flex cursor-pointer items-center gap-4 rounded-2xl p-4 ring-1 ring-inset ring-ink-300 has-[:checked]:bg-honey-50 has-[:checked]:ring-2 has-[:checked]:ring-honey-700">
+                                <input type="radio" wire:model="paymentMethod" value="{{ $method->value }}" class="h-5 w-5 border-ink-400 text-honey-700 focus:ring-honey-700">
+                                <span class="flex-1">
+                                    <span class="block font-semibold">{{ $method->getLabel() }}</span>
+                                    <span class="block text-sm text-ink-600">{{ $method->description() }}</span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </fieldset>
+                    @error('paymentMethod')
+                        <p class="mt-2 text-sm text-red-800" role="alert">{{ $message }}</p>
+                    @enderror
+                @endif
             </section>
 
             <section class="rounded-3xl bg-white p-6 shadow-card" aria-labelledby="notes-heading">
@@ -178,7 +183,7 @@
                 <span>{{ $totals ? \App\Support\Money::format($totals->total()) : \App\Support\Money::format($summary->discountedSubtotal()) }}</span>
             </p>
 
-            <x-button type="submit" size="lg" class="mt-6 w-full" wire:loading.attr="disabled" wire:target="placeOrder">
+            <x-button type="submit" size="lg" class="mt-6 w-full" wire:loading.attr="disabled" wire:target="placeOrder" :disabled="count($this->paymentMethods) === 0">
                 <span wire:loading.remove wire:target="placeOrder">Place order</span>
                 <span wire:loading wire:target="placeOrder">Placing your order…</span>
             </x-button>
