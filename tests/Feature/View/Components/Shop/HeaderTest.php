@@ -68,4 +68,16 @@ class HeaderTest extends TestCase
     {
         $this->get($this->url())->assertSee('Cart, 0 items');
     }
+
+    public function test_the_menu_links_home(): void
+    {
+        $this->get($this->url())
+            ->assertSee(route('home'), false)
+            ->assertSeeText('Home');
+    }
+
+    public function test_the_home_link_is_marked_current_on_the_home_page(): void
+    {
+        $this->get(route('home'))->assertSee('aria-current="page"', false);
+    }
 }

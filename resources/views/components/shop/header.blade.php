@@ -25,6 +25,7 @@
         </a>
 
         <nav class="ml-8 hidden items-center gap-1 lg:flex" aria-label="Main">
+            <a href="{{ route('home') }}" @class(['rounded-full px-4 py-2 font-medium hover:bg-ink-100', 'bg-ink-900 text-white hover:bg-ink-900' => request()->routeIs('home')]) @if (request()->routeIs('home')) aria-current="page" @endif>Home</a>
             <a href="{{ route('shop.index') }}" class="rounded-full px-4 py-2 font-medium hover:bg-ink-100">Shop</a>
 
             <div x-data="{ open: false }" class="relative" @keydown.escape="open = false" @click.outside="open = false">
@@ -70,6 +71,7 @@
 
     <nav id="mobile-menu" x-show="menu" x-cloak x-transition.opacity class="border-t border-ink-100 bg-white px-4 py-4 lg:hidden" aria-label="Mobile">
         <ul class="space-y-1">
+            <li><a href="{{ route('home') }}" class="block rounded-xl px-3 py-3 text-lg font-medium hover:bg-ink-100">Home</a></li>
             <li><a href="{{ route('shop.index') }}" class="block rounded-xl px-3 py-3 text-lg font-medium hover:bg-ink-100">All products</a></li>
             @foreach ($navCategories as $category)
                 <li><a href="{{ route('categories.show', $category['slug']) }}" class="block rounded-xl px-3 py-3 hover:bg-ink-100">{{ $category['name'] }}</a></li>
