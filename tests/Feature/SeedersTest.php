@@ -2,21 +2,54 @@
 
 namespace Tests\Feature;
 
+use App\Models\Apiary;
+use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\Review;
+use App\Models\Setting;
+use App\Models\Testimonial;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProductSeeder;
 use Database\Seeders\SwahiliContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SeedersTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Seeds as a live shop would, with the given .env values in place.
+     *
+     * @param  array<string, string>  $env
+     */
+    private function seedForProduction(array $env): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        $previous = [];
+
+        foreach ($env as $key => $value) {
+            $previous[$key] = [$_ENV[$key] ?? null, $_SERVER[$key] ?? null, getenv($key)];
+            $_ENV[$key] = $_SERVER[$key] = $value;
+            putenv("{$key}={$value}");
+        }
+
+        try {
+            $this->artisan('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
+        } finally {
+            foreach ($previous as $key => [$envValue, $serverValue, $putenvValue]) {
+                $_ENV[$key] = $envValue;
+                $_SERVER[$key] = $serverValue;
+                putenv($putenvValue === false ? $key : "{$key}={$putenvValue}");
+            }
+        }
+    }
 
     public function test_the_demo_database_seeds_completely(): void
     {
@@ -128,5 +161,27 @@ class SeedersTest extends TestCase
         $this->seed(ProductSeeder::class);
 
         $this->assertSoftDeleted($dropped);
+    }
+
+    public function test_a_production_seed_holds_only_the_real_shop(): void
+    {
+        Storage::fake('public');
+
+        $this->seedForProduction(['ADMIN_EMAIL' => 'owner@example.com', 'ADMIN_PASSWORD' => 'a-long-launch-password', 'SHOP_EMAIL' => 'orders@example.com']);
+
+        $this->assertSame(['wildflower-raw-honey'], Product::pluck('slug')->all());
+        $this->assertCount(5, Product::sole()->getMedia('images'));
+        $this->assertSame(['raw-honey'], Category::where('is_active', true)->pluck('slug')->all());
+        $this->assertCount(1, Category::where('slug', 'raw-honey')->sole()->getMedia('image'));
+        $this->assertSame(['owner@example.com'], User::pluck('email')->all());
+        $this->assertSame('orders@example.com', Setting::value('contact.email'));
+        $this->assertSame(0, Review::count() + Testimonial::count() + Apiary::count() + Order::count() + BlogPost::count());
+    }
+
+    public function test_a_production_seed_refuses_to_run_without_the_admin_login(): void
+    {
+        $this->expectExceptionMessage('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env before seeding in production.');
+
+        $this->seedForProduction(['ADMIN_EMAIL' => 'owner@example.com', 'ADMIN_PASSWORD' => '']);
     }
 }

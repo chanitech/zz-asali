@@ -33,7 +33,7 @@ class ContentSeeder extends Seeder
             'title' => 'Good for health, *good for life*',
             'subtitle' => 'Rich in natural enzymes, vitamins and minerals that support your body and strengthen your immunity.',
             'cta_label' => 'Why our honey', 'cta_url' => '/#why',
-            'secondary_cta_label' => 'Wholesale & bulk', 'secondary_cta_url' => '/category/wholesale-and-bulk',
+            'secondary_cta_label' => 'Wholesale & bulk', 'secondary_cta_url' => 'https://wa.me/255716086246',
         ],
     ];
 
@@ -41,9 +41,13 @@ class ContentSeeder extends Seeder
     {
         $this->pages();
         $this->faqs();
-        $this->apiaries();
         $this->banners();
-        $this->testimonials();
+
+        // Apiary figures and customer quotes are invented demo content: never on a live shop.
+        if (! app()->isProduction()) {
+            $this->apiaries();
+            $this->testimonials();
+        }
     }
 
     private function pages(): void
@@ -112,7 +116,7 @@ class ContentSeeder extends Seeder
             'placement' => BannerPlacement::HomePromo,
             'title' => 'Buying in bulk?',
             'subtitle' => 'Buckets and drums for shops, hotels and restaurants, with tiered pricing.',
-            'cta_label' => 'Wholesale enquiry', 'cta_url' => '/wholesale',
+            'cta_label' => 'Wholesale enquiry', 'cta_url' => 'https://wa.me/255716086246',
         ]);
     }
 

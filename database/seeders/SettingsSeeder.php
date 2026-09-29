@@ -22,7 +22,7 @@ class SettingsSeeder extends Seeder
                 'seo.default_description_sw' => 'Asali mbichi (isiyopitishwa moto) kutoka misitu safi ya Tanzania. 100% asili, haijachanganywa na sukari wala kemikali. Inapatikana Dar es Salaam — Buguruni Sokoni na Kariakoo.',
             ],
             'contact' => [
-                'contact.email' => 'hello@zzasali.test',
+                'contact.email' => env('SHOP_EMAIL', 'hello@zzasali.test'),
                 'contact.phone' => '+255 716 086 246',
                 'contact.whatsapp' => config('shop.whatsapp_number'),
                 'contact.address' => 'Buguruni Sokoni & Kariakoo, Dar es Salaam, Tanzania',

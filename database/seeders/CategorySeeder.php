@@ -27,10 +27,16 @@ class CategorySeeder extends Seeder
                     'name' => $name,
                     'description' => $description,
                     'sort_order' => $i,
-                    // Optional line of business: switched off until the admin enables it.
-                    'is_active' => $name !== 'Beekeeping Supplies',
+                    // A live shop opens with Raw Honey only; locally, beekeeping supplies stay off until enabled.
+                    'is_active' => app()->isProduction() ? $name === 'Raw Honey' : $name !== 'Beekeeping Supplies',
                 ],
             );
+        }
+
+        $rawHoney = Category::where('slug', 'raw-honey')->first();
+
+        if (app()->isProduction() && $rawHoney->getMedia('image')->isEmpty()) {
+            $rawHoney->addMedia(database_path('seeders/images/zz-lineup.jpg'))->preservingOriginal()->toMediaCollection('image');
         }
     }
 }

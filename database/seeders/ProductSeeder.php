@@ -36,7 +36,14 @@ class ProductSeeder extends Seeder
         $values = AttributeValue::query()->with('attribute')->get()
             ->mapWithKeys(fn ($v) => [$v->attribute->slug.':'.$v->slug => $v->id]);
 
-        foreach ($this->catalogue() as $categorySlug => $products) {
+        $catalogue = $this->catalogue();
+
+        // A live shop starts with the real Z&Z range only; everything else is demo stock.
+        if (app()->isProduction()) {
+            $catalogue = array_filter(array_map(fn (array $products) => array_filter($products, fn (array $data) => $data['live'] ?? false), $catalogue));
+        }
+
+        foreach ($catalogue as $categorySlug => $products) {
             foreach ($products as $n => $data) {
                 $product = Product::firstOrNew(['slug' => Str::slug($data['name'])]);
 
@@ -79,6 +86,12 @@ class ProductSeeder extends Seeder
                     );
 
                     $this->syncWholesaleTiers($variant, $data, $categorySlug);
+                }
+
+                if (app()->isProduction() && isset($data['photos']) && $product->getMedia('images')->isEmpty()) {
+                    foreach ($data['photos'] as $photo) {
+                        $product->addMedia(database_path("seeders/images/{$photo}.jpg"))->preservingOriginal()->toMediaCollection('images');
+                    }
                 }
             }
         }
@@ -126,13 +139,15 @@ class ProductSeeder extends Seeder
                     'sizes' => $honey(30000),
                 ],
                 [
+                    // The real Z&Z Asali product: copy, sizes and prices from the shop's poster.
                     'name' => 'Wildflower Raw Honey',
-                    'short' => 'Golden, floral and mild: an everyday honey the whole family enjoys.',
-                    'description' => "A blend of whatever is in bloom, which is why every harvest tastes slightly different. Light golden, gently floral and perfect on bread, porridge or stirred into tea.\n\nRaw and unheated, so the natural pollen and enzymes stay in the jar.",
-                    'origin' => 'Morogoro', 'tasting' => 'Bright floral notes, light caramel, clean finish.',
-                    'type' => 'Raw', 'source' => 'Wildflower', 'featured' => true,
-                    'nutrition' => self::HONEY_NUTRITION, 'usage' => self::HONEY_USAGE, 'badges' => $rawBadges,
-                    // The Z&Z Asali range and prices from the shop's poster.
+                    'short' => 'Raw, unheated honey from Tanzania’s forests: golden, full of flavour and never mixed with sugar.',
+                    'description' => "Our honey is raw (never heated) and comes from Tanzania’s clean forests. It is never mixed with sugar or any chemicals.\n\nThis is real honey, with a distinctive taste and a golden colour. We collect it from local beekeepers in clean, safe ways to guarantee top quality.",
+                    'origin' => 'Tanzania', 'tasting' => 'Golden, with a distinctive, naturally floral taste.',
+                    'type' => 'Raw', 'source' => 'Wildflower', 'featured' => true, 'live' => true,
+                    'nutrition' => self::HONEY_NUTRITION, 'usage' => self::HONEY_USAGE,
+                    'badges' => ['100% natural', 'No added sugar', 'Unpasteurised', 'No additives'],
+                    'photos' => ['zz-lineup', 'zz-1kg', 'zz-500g', 'zz-900g', 'zz-300g'],
                     'sizes' => [['300g', 300, 3500], ['500g', 500, 5000], ['900g', 900, 10000], ['1kg', 1000, 12000]],
                     'tiers' => ['500g' => [12 => 4500, 48 => 4000], '1kg' => [12 => 10500, 48 => 9500]],
                 ],

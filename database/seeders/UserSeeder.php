@@ -13,8 +13,8 @@ class UserSeeder extends Seeder
     {
         $adminPassword = env('ADMIN_PASSWORD');
 
-        if (app()->isProduction() && blank($adminPassword)) {
-            throw new \RuntimeException('Set ADMIN_PASSWORD in .env before seeding in production.');
+        if (app()->isProduction() && (blank($adminPassword) || blank(env('ADMIN_EMAIL')))) {
+            throw new \RuntimeException('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env before seeding in production.');
         }
 
         $admin = User::firstOrCreate(
