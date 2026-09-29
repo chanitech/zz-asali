@@ -15,21 +15,21 @@ class OrderCancelled extends OrderNotification
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)
-            ->subject("Order {$this->order->number} was cancelled")
-            ->greeting("Hi {$this->firstName()},")
-            ->line("Your order {$this->order->number} has been cancelled.");
+            ->subject(__('Order :number was cancelled', ['number' => $this->order->number]))
+            ->greeting(__('Hi :name,', ['name' => $this->firstName()]))
+            ->line(__('Your order :number has been cancelled.', ['number' => $this->order->number]));
 
         if (filled($this->reason)) {
-            $mail->line($this->reason);
+            $mail->line(__($this->reason));
         }
 
         return $mail
-            ->line($this->order->isPaid() ? 'We will refund your payment. Please contact us if you have any questions.' : 'You have not been charged.')
-            ->action('Continue shopping', route('shop.index'));
+            ->line($this->order->isPaid() ? __('We will refund your payment. Please contact us if you have any questions.') : __('You have not been charged.'))
+            ->action(__('Continue shopping'), route('shop.index'));
     }
 
     public function toSms(object $notifiable): string
     {
-        return "{$this->shopName()}: order {$this->order->number} was cancelled.";
+        return __(':shop: order :number was cancelled.', ['shop' => $this->shopName(), 'number' => $this->order->number]);
     }
 }

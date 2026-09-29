@@ -32,7 +32,7 @@ class ManualMobileMoneyGateway implements PaymentGateway
 
     public function initiate(Order $order, Payment $payment): PaymentInitiation
     {
-        $instructions = strtr((string) Setting::value('payments.manual_instructions', self::DEFAULT_INSTRUCTIONS), [
+        $instructions = strtr((string) (Setting::translated('payments.manual_instructions') ?: __(self::DEFAULT_INSTRUCTIONS)), [
             '{amount}' => Money::format($payment->amount, $payment->currency),
             '{reference}' => $payment->reference,
         ]);

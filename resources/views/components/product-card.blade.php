@@ -17,23 +17,23 @@
 
         <div class="absolute left-3 top-3 flex flex-wrap gap-1.5">
             @unless ($inStock)
-                <x-badge tone="ink">Sold out</x-badge>
+                <x-badge tone="ink">{{ __('Sold out') }}</x-badge>
             @else
                 @if ($onSale)
-                    <x-badge tone="red">Sale</x-badge>
+                    <x-badge tone="red">{{ __('Sale') }}</x-badge>
                 @endif
                 @if ($product->is_wholesale_only)
-                    <x-badge tone="leaf">Wholesale</x-badge>
+                    <x-badge tone="leaf">{{ __('Wholesale') }}</x-badge>
                 @endif
             @endunless
         </div>
     </div>
 
     <div class="flex flex-1 flex-col gap-1.5 p-4 sm:p-5">
-        <p class="text-xs font-semibold uppercase tracking-wider text-honey-700">{{ $product->category->name }}</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-honey-700">{{ $product->category->tr('name') }}</p>
 
         <h3 class="text-lg font-semibold leading-snug">
-            <a href="{{ route('products.show', $product) }}" class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-honey-700">{{ $product->name }}</a>
+            <a href="{{ route('products.show', $product) }}" class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:rounded-3xl focus-visible:after:ring-2 focus-visible:after:ring-honey-700">{{ $product->tr('name') }}</a>
         </h3>
 
         @if ($product->rating_count > 0)
@@ -43,7 +43,7 @@
         <p class="mt-auto pt-2 text-ink-800">
             @if ($from !== null)
                 @if ($variants->count() > 1)
-                    <span class="text-sm text-ink-600">From</span>
+                    <span class="text-sm text-ink-600">{{ __('From') }}</span>
                 @endif
                 <x-price :amount="$from" class="ml-1 text-lg" />
             @endif

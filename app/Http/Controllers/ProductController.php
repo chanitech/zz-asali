@@ -34,7 +34,7 @@ class ProductController extends Controller
                 $eligibility->orderFor($user, $product) !== null => 'can',
                 default => 'ineligible',
             },
-            'whatsappUrl' => $whatsapp ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode("Hello! I'd like to ask about {$product->name}.") : null,
+            'whatsappUrl' => $whatsapp ? 'https://wa.me/'.$whatsapp.'?text='.rawurlencode(__("Hello! I'd like to ask about :name.", ['name' => $product->tr('name')])) : null,
             'reviews' => $product->reviews()->approved()->with('user:id,name')->latest()->limit(10)->get(),
             'ratingBreakdown' => $product->reviews()->approved()
                 ->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating'),

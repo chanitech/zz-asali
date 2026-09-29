@@ -56,14 +56,14 @@ class StartPayment
     public function retry(Order $order, PaymentMethod $method): Payment
     {
         if (! $method->isPrepaid() || ! $this->gateways->isEnabled($method)) {
-            throw new PaymentException('That payment method is not available.');
+            throw new PaymentException(__('That payment method is not available.'));
         }
 
         return DB::transaction(function () use ($order, $method) {
             $order = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if ($order->status !== OrderStatus::Pending || $order->isPaid()) {
-                throw new PaymentException('This order can no longer be paid.');
+                throw new PaymentException(__('This order can no longer be paid.'));
             }
 
             $expiry = $this->gateways->expiryFor($method);

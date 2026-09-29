@@ -28,6 +28,6 @@ class ProductReviewController extends Controller
         $review->is_verified_purchase = true;
         $review->save();
 
-        return redirect()->route('account.reviews.index')->with('status', 'Thank you! Your review will appear once we have approved it.');
+        return redirect()->route('account.reviews.index')->with('status', __('Thank you! Your review will appear once we have approved it.'));
     }
 }

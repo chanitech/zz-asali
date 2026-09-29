@@ -14,10 +14,10 @@ enum PaymentMethod: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::CashOnDelivery => 'Cash on delivery',
-            self::MobileMoney => 'Mobile money',
-            self::ManualMobileMoney => 'Mobile money transfer',
-            self::Card => 'Card',
+            self::CashOnDelivery => __('Cash on delivery'),
+            self::MobileMoney => __('Mobile money'),
+            self::ManualMobileMoney => __('Mobile money transfer'),
+            self::Card => __('Card'),
         };
     }
 
@@ -25,10 +25,10 @@ enum PaymentMethod: string implements HasLabel
     public function description(): string
     {
         return match ($this) {
-            self::CashOnDelivery => 'Pay in cash when your order arrives.',
-            self::MobileMoney => 'Pay with M-Pesa, Tigo Pesa or Airtel Money on a secure payment page.',
-            self::ManualMobileMoney => 'Send money to our till number. We confirm your order once we see the payment.',
-            self::Card => 'Pay by Visa or Mastercard on a secure payment page.',
+            self::CashOnDelivery => __('Pay in cash when your order arrives.'),
+            self::MobileMoney => __('Pay with M-Pesa, Tigo Pesa or Airtel Money on a secure payment page.'),
+            self::ManualMobileMoney => __('Send money to our till number. We confirm your order once we see the payment.'),
+            self::Card => __('Pay by Visa or Mastercard on a secure payment page.'),
         };
     }
 

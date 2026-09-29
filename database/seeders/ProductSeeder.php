@@ -23,6 +23,9 @@ class ProductSeeder extends Seeder
         'beekeeping-supplies' => 'BKS',
     ];
 
+    /** Sizes dropped from the catalogue. Re-seeding retires them; the soft delete keeps past orders intact. */
+    private const RETIRED_SKUS = ['GH-RAW-002-250G', 'GH-RAW-002-5L'];
+
     private const HONEY_NUTRITION = 'Typical values per 100 g: energy about 304 kcal, carbohydrate about 82 g (of which sugars about 80 g), fat 0 g, protein under 1 g. A natural product: values vary with each harvest.';
 
     private const HONEY_USAGE = 'Store in a cool, dry place with the lid closed; do not refrigerate. Natural crystallisation is normal and does not mean the honey has spoiled: stand the jar in warm water (below 40 °C) to make it runny again. Not suitable for infants under 12 months.';
@@ -79,6 +82,8 @@ class ProductSeeder extends Seeder
                 }
             }
         }
+
+        ProductVariant::query()->whereIn('sku', self::RETIRED_SKUS)->get()->each->delete();
     }
 
     /** Bulk tiers: explicit ones from the catalogue, or 12+/48+ discounts on 500 g and 1 kg honey. */
@@ -127,7 +132,9 @@ class ProductSeeder extends Seeder
                     'origin' => 'Morogoro', 'tasting' => 'Bright floral notes, light caramel, clean finish.',
                     'type' => 'Raw', 'source' => 'Wildflower', 'featured' => true,
                     'nutrition' => self::HONEY_NUTRITION, 'usage' => self::HONEY_USAGE, 'badges' => $rawBadges,
-                    'sizes' => $honey(26000),
+                    // The Z&Z Asali range and prices from the shop's poster.
+                    'sizes' => [['300g', 300, 3500], ['500g', 500, 5000], ['900g', 900, 10000], ['1kg', 1000, 12000]],
+                    'tiers' => ['500g' => [12 => 4500, 48 => 4000], '1kg' => [12 => 10500, 48 => 9500]],
                 ],
                 [
                     'name' => 'Acacia Honey',
@@ -387,7 +394,7 @@ class ProductSeeder extends Seeder
                 [
                     'name' => 'Deluxe Honey Hamper',
                     'short' => 'A generous collection of our best honeys and hive products.',
-                    'description' => "The full Golden Hive experience: three raw honeys, a honeycomb slab, a beeswax candle and a jar of honey drops, packed in a wooden crate.\n\nThe premium hamper adds royal jelly and skin cream.",
+                    'description' => "The full Z&Z Asali experience: three raw honeys, a honeycomb slab, a beeswax candle and a jar of honey drops, packed in a wooden crate.\n\nThe premium hamper adds royal jelly and skin cream.",
                     'badges' => ['Gift-ready', 'Free gift note'], 'featured' => true,
                     'sizes' => [['Hamper', 2200, 95000], ['Premium hamper', 3200, 150000]],
                 ],

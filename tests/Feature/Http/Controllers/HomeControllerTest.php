@@ -29,6 +29,18 @@ class HomeControllerTest extends TestCase
             ->assertDontSeeText('Hidden Gear');
     }
 
+    public function test_kiswahili_visitors_see_product_cards_in_kiswahili(): void
+    {
+        $category = Category::factory()->create(['name' => 'Raw Honey', 'translations' => ['sw' => ['name' => 'Asali Mbichi']]]);
+        Product::factory()->for($category)->featured()->withVariant()->create(['name' => 'Acacia Honey', 'translations' => ['sw' => ['name' => 'Asali ya Mikakaya']]]);
+
+        $this->get(route('home', ['lang' => 'sw']))
+            ->assertSeeText('Asali Mbichi')
+            ->assertSeeText('Asali ya Mikakaya')
+            ->assertDontSeeText('Raw Honey')
+            ->assertDontSeeText('Acacia Honey');
+    }
+
     public function test_does_not_feature_inactive_products_or_products_in_inactive_categories(): void
     {
         Product::factory()->featured()->inactive()->withVariant()->create(['name' => 'Switched Off Honey']);
@@ -76,12 +88,57 @@ class HomeControllerTest extends TestCase
             ->assertSeeText('See the harvest');
     }
 
+    public function test_shows_every_live_hero_slide_in_order(): void
+    {
+        Banner::create(['placement' => BannerPlacement::HomeHero, 'title' => 'Second slide', 'sort_order' => 2, 'is_active' => true]);
+        Banner::create(['placement' => BannerPlacement::HomeHero, 'title' => 'First slide', 'sort_order' => 1, 'is_active' => true]);
+
+        $this->get(route('home'))->assertSeeTextInOrder(['First slide', 'Second slide']);
+    }
+
+    public function test_slides_without_an_uploaded_image_use_the_built_in_photos_in_turn(): void
+    {
+        foreach (['First', 'Second', 'Third', 'Fourth'] as $order => $title) {
+            Banner::create(['placement' => BannerPlacement::HomeHero, 'title' => $title, 'sort_order' => $order, 'is_active' => true]);
+        }
+
+        $this->get(route('home'))->assertSeeInOrder([
+            asset('img/hero/slide-1.jpg'), asset('img/hero/slide-2.jpg'), asset('img/hero/slide-3.jpg'), asset('img/hero/slide-1.jpg'),
+        ], false);
+    }
+
+    public function test_hero_titles_highlight_starred_words_and_escape_everything_else(): void
+    {
+        Banner::create(['placement' => BannerPlacement::HomeHero, 'title' => '<b>Raw</b> honey from *the forest*', 'is_active' => true]);
+
+        $this->get(route('home'))
+            ->assertSee('&lt;b&gt;Raw&lt;/b&gt; honey from <span class="hero-accent">the forest</span>', false)
+            ->assertDontSee('<b>Raw</b>', false);
+    }
+
+    public function test_kiswahili_visitors_see_the_kiswahili_slide_copy(): void
+    {
+        Banner::create([
+            'placement' => BannerPlacement::HomeHero,
+            'title' => 'Raw forest honey',
+            'cta_label' => 'Shop now',
+            'cta_url' => '/shop',
+            'translations' => ['sw' => ['title' => 'Asali mbichi ya msitu']],
+            'is_active' => true,
+        ]);
+
+        $this->get(route('home', ['lang' => 'sw']))
+            ->assertSeeText('Asali mbichi ya msitu')
+            ->assertSeeText('Shop now')
+            ->assertDontSeeText('Raw forest honey');
+    }
+
     public function test_falls_back_to_the_default_headline_when_the_hero_banner_is_switched_off(): void
     {
         Banner::create(['placement' => BannerPlacement::HomeHero, 'title' => 'Old campaign', 'is_active' => false]);
 
         $this->get(route('home'))
-            ->assertSeeText('Honey the way the bees made it')
+            ->assertSeeText('Raw honey from Tanzania’s forests')
             ->assertDontSeeText('Old campaign');
     }
 

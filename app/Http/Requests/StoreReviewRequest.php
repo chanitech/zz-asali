@@ -30,10 +30,10 @@ class StoreReviewRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'rating.required' => 'Choose a star rating.',
-            'rating.between' => 'Choose a rating from 1 to 5 stars.',
-            'body.required' => 'Tell us what you thought.',
-            'body.min' => 'Please write at least 10 characters.',
+            'rating.required' => __('Choose a star rating.'),
+            'rating.between' => __('Choose a rating from 1 to 5 stars.'),
+            'body.required' => __('Tell us what you thought.'),
+            'body.min' => __('Please write at least 10 characters.'),
         ];
     }
 }

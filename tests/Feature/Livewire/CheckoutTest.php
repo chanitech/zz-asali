@@ -125,7 +125,7 @@ class CheckoutTest extends TestCase
 
         $this->guestCheckout($cart)
             ->set('region', 'Arusha')
-            ->assertSee("We can't deliver to Arusha yet.", false)
+            ->assertSee("We can't deliver to Arusha yet.")
             ->assertSet('shippingMethodId', null);
     }
 

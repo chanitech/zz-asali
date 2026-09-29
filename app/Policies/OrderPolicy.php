@@ -10,11 +10,34 @@ use Illuminate\Auth\Access\Response;
 class OrderPolicy
 {
     /**
-     * Someone else's order looks exactly like an order that does not exist.
+     * Staff and admins manage orders in the admin panel; nobody creates or deletes one by hand.
+     */
+    public function viewAny(User $user): bool
+    {
+        return $user->can('orders.manage');
+    }
+
+    /**
+     * Someone else's order looks exactly like an order that does not exist,
+     * unless the viewer is staff working the order queue.
      */
     public function view(User $user, Order $order): Response
     {
-        return $order->user_id === $user->id ? Response::allow() : Response::denyAsNotFound();
+        if ($order->user_id === $user->id || $user->can('orders.manage')) {
+            return Response::allow();
+        }
+
+        return Response::denyAsNotFound();
+    }
+
+    public function update(User $user): bool
+    {
+        return $user->can('orders.manage');
+    }
+
+    public function delete(): bool
+    {
+        return false;
     }
 
     /**

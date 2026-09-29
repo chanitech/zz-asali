@@ -20,6 +20,14 @@ class HeaderTest extends TestCase
         return route('pages.show', Page::firstOrCreate(['slug' => 'about-us'], ['title' => 'About', 'body' => 'Hello']));
     }
 
+    public function test_offers_both_languages_and_marks_the_current_one(): void
+    {
+        $this->get($this->url().'?lang=sw')->assertSeeInOrder([
+            'href="'.route('locale.switch', 'sw').'"', 'title="Kiswahili"', 'aria-current="true"',
+            'href="'.route('locale.switch', 'en').'"', 'title="English"',
+        ], false);
+    }
+
     public function test_guests_are_offered_sign_in(): void
     {
         $this->get($this->url())

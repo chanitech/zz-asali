@@ -239,12 +239,12 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #e8a317;
-    border-bottom: 8px solid #e8a317;
-    border-left: 18px solid #e8a317;
-    border-right: 18px solid #e8a317;
-    border-top: 8px solid #e8a317;
-    color: #1f1f1f;
+    background-color: #c8161c;
+    border-bottom: 8px solid #c8161c;
+    border-left: 18px solid #c8161c;
+    border-right: 18px solid #c8161c;
+    border-top: 8px solid #c8161c;
+    color: #ffffff;
     font-weight: bold;
 }
 

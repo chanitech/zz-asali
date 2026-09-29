@@ -18,9 +18,11 @@ class OrderModelTest extends TestCase
         $a = Order::factory()->create();
         $b = Order::factory()->create();
 
-        $this->assertMatchesRegularExpression('/^GH-\d{4}-\d{6}$/', $a->number);
+        $prefix = config('shop.order_number_prefix');
+
+        $this->assertMatchesRegularExpression("/^{$prefix}-\d{4}-\d{6}$/", $a->number);
         $this->assertNotSame($a->number, $b->number);
-        $this->assertSame(sprintf('GH-%s-%06d', now()->year, $a->id), $a->number);
+        $this->assertSame(sprintf('%s-%s-%06d', $prefix, now()->year, $a->id), $a->number);
         $this->assertGreaterThanOrEqual(40, strlen($a->public_token));
         $this->assertNotSame($a->public_token, $b->public_token);
     }

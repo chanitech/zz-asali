@@ -27,6 +27,7 @@ use App\Services\Checkout\CouponService;
 use App\Services\Checkout\ShippingCalculator;
 use App\Services\Pricing\OrderTotals;
 use App\Services\Pricing\PriceCalculator;
+use App\Support\Locale;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -54,12 +55,12 @@ class PlaceOrder
         $order = DB::transaction(function () use ($cart, $details, $user) {
             // Locking the cart makes a double submit wait, then find the cart already consumed.
             $cart = Cart::query()->whereKey($cart->id)->lockForUpdate()->first()
-                ?? throw new CheckoutException('Your cart is empty.');
+                ?? throw new CheckoutException(__('Your cart is empty.'));
 
             $items = $cart->items()->get();
 
             if ($items->isEmpty()) {
-                throw new CheckoutException('Your cart is empty.');
+                throw new CheckoutException(__('Your cart is empty.'));
             }
 
             $variants = $this->lockVariants($items);
@@ -122,7 +123,7 @@ class PlaceOrder
     {
         return $items->map(function (CartItem $item) use ($variants, $user) {
             $variant = $variants->get($item->product_variant_id)
-                ?? throw new CheckoutException('An item in your cart is no longer available.');
+                ?? throw new CheckoutException(__('An item in your cart is no longer available.'));
 
             if ($issue = $this->availability->issueFor($variant, $item->quantity, $user)) {
                 throw new CheckoutException($this->explain($issue, $variant));
@@ -141,13 +142,13 @@ class PlaceOrder
 
     private function explain(CartIssue $issue, ProductVariant $variant): string
     {
-        $name = "{$variant->product->name} ({$variant->label})";
+        $name = "{$variant->product->tr('name')} ({$variant->tr('label')})";
 
         return match ($issue) {
-            CartIssue::SoldOut => "Sorry, {$name} just sold out. Please update your cart.",
-            CartIssue::LowStock => "Sorry, only {$variant->stock} of {$name} are left. Please update your cart.",
-            CartIssue::WholesaleOnly => "{$name} is for approved wholesale accounts only.",
-            CartIssue::Unavailable => "{$name} is no longer available. Please update your cart.",
+            CartIssue::SoldOut => __('Sorry, :name just sold out. Please update your cart.', ['name' => $name]),
+            CartIssue::LowStock => __('Sorry, only :count of :name are left. Please update your cart.', ['count' => $variant->stock, 'name' => $name]),
+            CartIssue::WholesaleOnly => __(':name is for approved wholesale accounts only.', ['name' => $name]),
+            CartIssue::Unavailable => __(':name is no longer available. Please update your cart.', ['name' => $name]),
         };
     }
 
@@ -169,7 +170,7 @@ class PlaceOrder
         try {
             $this->coupons->assertUsable($coupon, $subtotal, $user, $details->email);
         } catch (CartException $e) {
-            throw new CheckoutException("Your discount code could not be applied. {$e->getMessage()}");
+            throw new CheckoutException(__('Your discount code could not be applied.').' '.$e->getMessage());
         }
 
         return [$coupon, $this->coupons->discountFor($coupon, $subtotal)];
@@ -185,13 +186,13 @@ class PlaceOrder
 
         return $servesRegion
             ? $method
-            : throw new CheckoutException("That delivery option isn't available for {$details->region}. Please choose another.");
+            : throw new CheckoutException(__("That delivery option isn't available for :region. Please choose another.", ['region' => $details->region]));
     }
 
     private function assertPaymentMethod(PaymentMethod $method): void
     {
         if (! $this->gateways->isEnabled($method)) {
-            throw new CheckoutException('That payment method is not available.');
+            throw new CheckoutException(__('That payment method is not available.'));
         }
     }
 
@@ -218,6 +219,7 @@ class PlaceOrder
             'shipping_address' => $details->shippingAddress(),
             'notes' => $details->notes,
             'is_wholesale' => (bool) $user?->isWholesale(),
+            'locale' => Locale::forCustomer(),
             'placed_at' => now(),
             'expires_at' => $this->gateways->expiryFor($details->paymentMethod),
         ]);

@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-#[Fillable(['email', 'name'])]
+// unsubscribed_at is here so the admin can unsubscribe someone by hand; the public signup
+// form never mass-assigns this model (it calls firstOrCreate() with just the email/name).
+#[Fillable(['email', 'name', 'unsubscribed_at'])]
 class NewsletterSubscriber extends Model
 {
     protected function casts(): array

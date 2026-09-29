@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\HasTranslations;
 use App\View\Composers\ShopComposer;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
@@ -21,7 +22,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[RouteKey('slug')]
 class Category extends Model implements HasMedia
 {
-    use HasFactory, HasSlug, InteractsWithMedia;
+    use HasFactory, HasSlug, HasTranslations, InteractsWithMedia;
 
     /** Mirrors the column defaults so a freshly created model matches what the database holds. */
     protected $attributes = [

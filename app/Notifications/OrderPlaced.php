@@ -14,33 +14,33 @@ class OrderPlaced extends OrderNotification
         $address = $order->shipping_address;
 
         $mail = (new MailMessage)
-            ->subject("We've received your order {$order->number}")
-            ->greeting("Hi {$this->firstName()},")
-            ->line("Thank you for your order with {$this->shopName()}. Your order number is **{$order->number}**. Here is what you ordered:");
+            ->subject(__("We've received your order :number", ['number' => $order->number]))
+            ->greeting(__('Hi :name,', ['name' => $this->firstName()]))
+            ->line(__('Thank you for your order with :shop. Your order number is **:number**. Here is what you ordered:', ['shop' => $this->shopName(), 'number' => $order->number]));
 
         foreach ($order->items as $item) {
             $mail->line("{$item->quantity} × {$item->product_name} ({$item->variant_label}): ".Money::format($item->line_total));
         }
 
-        $mail->line('Delivery ('.$order->shipping_method_name.'): '.($order->shipping_total === 0 ? 'Free' : Money::format($order->shipping_total)))
-            ->line('**Total: '.Money::format($order->total).'**')
-            ->line('**Delivering to:** '.implode(', ', array_filter([$address['recipient_name'], $address['line1'], $address['line2'] ?? null, $address['city'], $address['region']])))
+        $mail->line(__('Delivery (:method)', ['method' => $order->shipping_method_name]).': '.($order->shipping_total === 0 ? __('Free') : Money::format($order->shipping_total)))
+            ->line('**'.__('Total: :amount', ['amount' => Money::format($order->total)]).'**')
+            ->line('**'.__('Delivering to:').'** '.implode(', ', array_filter([$address['recipient_name'], $address['line1'], $address['line2'] ?? null, $address['city'], $address['region']])))
             ->line($this->paymentGuidance());
 
-        return $mail->action('View your order', $this->orderUrl());
+        return $mail->action(__('View your order'), $this->orderUrl());
     }
 
     public function toSms(object $notifiable): string
     {
-        return "{$this->shopName()}: order {$this->order->number} received. Total ".Money::format($this->order->total).'. '.$this->paymentGuidance();
+        return __(':shop: order :number received. Total :amount.', ['shop' => $this->shopName(), 'number' => $this->order->number, 'amount' => Money::format($this->order->total)]).' '.$this->paymentGuidance();
     }
 
     private function paymentGuidance(): string
     {
         return match ($this->order->payment_method) {
-            PaymentMethod::CashOnDelivery => 'Please have the cash ready when your order arrives.',
-            PaymentMethod::ManualMobileMoney => $this->order->payments->last()?->payload['instructions'] ?? 'Please send your mobile money payment so we can confirm your order.',
-            default => 'Complete your payment on the secure payment page to confirm your order.',
+            PaymentMethod::CashOnDelivery => __('Please have the cash ready when your order arrives.'),
+            PaymentMethod::ManualMobileMoney => $this->order->payments->last()?->payload['instructions'] ?? __('Please send your mobile money payment so we can confirm your order.'),
+            default => __('Complete your payment on the secure payment page to confirm your order.'),
         };
     }
 }

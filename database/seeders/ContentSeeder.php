@@ -12,6 +12,31 @@ use Illuminate\Database\Seeder;
 
 class ContentSeeder extends Seeder
 {
+    /** Home slider copy, taken from the Z&Z Asali poster. */
+    public const HERO_SLIDES = [
+        [
+            'eyebrow' => 'Pure wildflower honey',
+            'title' => 'Raw honey from *Tanzania’s forests*',
+            'subtitle' => 'Unheated and never mixed with sugar or chemicals: golden honey collected from local beekeepers.',
+            'cta_label' => 'Shop honey', 'cta_url' => '/shop',
+            'secondary_cta_label' => 'Our story', 'secondary_cta_url' => '/pages/about-us',
+        ],
+        [
+            'eyebrow' => 'From 300 g to 1 kg',
+            'title' => 'A jar for *every home*',
+            'subtitle' => 'Squeeze bottles for the table and family jars for the week, delivered across Dar es Salaam and the whole country.',
+            'cta_label' => 'See prices', 'cta_url' => '/shop',
+            'secondary_cta_label' => 'Order on WhatsApp', 'secondary_cta_url' => 'https://wa.me/255716086246',
+        ],
+        [
+            'eyebrow' => 'In honey there is healing',
+            'title' => 'Good for health, *good for life*',
+            'subtitle' => 'Rich in natural enzymes, vitamins and minerals that support your body and strengthen your immunity.',
+            'cta_label' => 'Why our honey', 'cta_url' => '/#why',
+            'secondary_cta_label' => 'Wholesale & bulk', 'secondary_cta_url' => '/category/wholesale-and-bulk',
+        ],
+    ];
+
     public function run(): void
     {
         $this->pages();
@@ -24,7 +49,7 @@ class ContentSeeder extends Seeder
     private function pages(): void
     {
         $pages = [
-            'about-us' => ['About us', "Golden Hive started with a handful of hives and a simple idea: honey should taste like where it comes from. Today we work with local beekeepers to bring raw, unfiltered honey and hive products from the apiary to your table.\n\nEvery jar can be traced back to the apiary and the harvest that produced it. We never heat above hive temperature, never blend in syrups and never add anything. What you taste is what the bees made.\n\nWe pay our beekeepers fairly and train new ones, because healthy bees need people who care for them."],
+            'about-us' => ['About us', "Z&Z Asali started with a simple belief: honey should taste like the forest it came from. We work with local beekeepers across Tanzania to bring raw, unheated honey from the hive to your table, with nothing added and nothing taken away.\n\nEvery jar is 100% natural: no sugar, no syrups, no heat processing. What you taste is exactly what the bees made, with the golden colour and distinct flavour that only truly raw honey has.\n\nWe pay our beekeepers fairly and work only with clean, safe harvesting methods, because honey this good starts with bees — and people — who are cared for."],
             'shipping-returns' => ['Shipping & returns', "## Delivery\n\nOrders are packed within one working day. Delivery within Dar es Salaam takes the same or next day. Other regions take 2–4 days by bus parcel or 1–2 days by courier. Delivery fees are shown at checkout, and orders over the free-shipping threshold ship free.\n\n## Damaged or wrong items\n\nIf anything arrives damaged or is not what you ordered, message us within 48 hours with a photo and we will replace or refund it.\n\n## Returns\n\nBecause honey is a food product, we cannot accept returns of opened jars. Unopened, sealed products can be returned within 7 days in their original packaging."],
             'privacy-policy' => ['Privacy policy', "We collect only the information needed to process your order and to contact you about it: your name, phone number, email address and delivery address. Payment details are handled by our payment providers and are never stored on our servers.\n\nWe do not sell your data. You can ask us at any time to export or delete the information we hold about you.\n\n*This is placeholder text. Replace it with a policy reviewed for your jurisdiction before launch.*"],
             'terms-and-conditions' => ['Terms & conditions', "By placing an order you agree to pay the price shown at checkout and to provide accurate delivery details. Prices include applicable taxes unless stated otherwise. We reserve the right to cancel an order if an item is unavailable, in which case you will be refunded in full.\n\nHoney is a natural product: colour, flavour and crystallisation vary between harvests and are not defects.\n\n*This is placeholder text. Replace it with terms reviewed for your jurisdiction before launch.*"],
@@ -79,12 +104,9 @@ class ContentSeeder extends Seeder
             return;
         }
 
-        Banner::create([
-            'placement' => BannerPlacement::HomeHero,
-            'title' => 'Honey the way the bees made it',
-            'subtitle' => 'Raw, unfiltered and traceable to the apiary. Delivered to your door.',
-            'cta_label' => 'Shop honey', 'cta_url' => '/shop',
-        ]);
+        foreach (self::HERO_SLIDES as $order => $slide) {
+            Banner::create(['placement' => BannerPlacement::HomeHero, 'sort_order' => $order + 1, ...$slide]);
+        }
 
         Banner::create([
             'placement' => BannerPlacement::HomePromo,

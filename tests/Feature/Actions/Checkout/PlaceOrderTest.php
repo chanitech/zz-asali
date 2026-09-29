@@ -18,7 +18,10 @@ use App\Models\ShippingZone;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\WholesalePrice;
+use App\Notifications\NewOrderAlert;
+use App\Notifications\OrderPlaced;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\BuildsCarts;
 use Tests\TestCase;
@@ -61,7 +64,7 @@ class PlaceOrderTest extends TestCase
 
         $order = $this->place($cart, $this->details($zone, ['notes' => 'Leave with the guard']), $user);
 
-        $this->assertMatchesRegularExpression('/^GH-\d{4}-\d{6}$/', $order->number);
+        $this->assertMatchesRegularExpression('/^'.config('shop.order_number_prefix').'-\d{4}-\d{6}$/', $order->number);
         $this->assertSame(OrderStatus::Pending, $order->status);
         $this->assertSame(PaymentStatus::Unpaid, $order->payment_status);
         $this->assertSame(PaymentMethod::CashOnDelivery, $order->payment_method);
@@ -188,6 +191,20 @@ class PlaceOrderTest extends TestCase
 
         $this->assertModelMissing($cart);
         $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_records_the_shoppers_language_so_their_emails_use_it_while_the_shop_alert_stays_english(): void
+    {
+        Notification::fake();
+        $zone = $this->darZone();
+        $cart = $this->cartFor(null, [[$this->variant(), 1]]);
+        app()->setLocale('sw');
+
+        $order = $this->place($cart, $this->details($zone));
+
+        $this->assertSame('sw', $order->locale);
+        Notification::assertSentTo($order, OrderPlaced::class, fn ($notification, $channels, $notifiable, $locale) => $locale === 'sw');
+        Notification::assertSentOnDemand(NewOrderAlert::class, fn ($notification, $channels, $notifiable, $locale) => $locale === 'en');
     }
 
     public function test_counts_the_coupon_use(): void

@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\Order;
 use App\Support\Money;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -10,6 +11,14 @@ use Illuminate\Notifications\Messages\MailMessage;
  */
 class NewOrderAlert extends OrderNotification
 {
+    public function __construct(Order $order)
+    {
+        parent::__construct($order);
+
+        // Staff read English, whatever language the customer shopped in.
+        $this->locale('en');
+    }
+
     public function via(object $notifiable): array
     {
         return ['mail'];

@@ -13,10 +13,12 @@ class ReorderController extends Controller
     {
         ['added' => $added, 'skipped' => $skipped] = $reorder->handle($order);
 
-        $message = $added > 0 ? "Added {$added} ".str('item')->plural($added).' to your cart.' : 'Nothing could be added to your cart.';
+        $message = $added > 0
+            ? trans_choice('Added :count item to your cart.|Added :count items to your cart.', $added)
+            : __('Nothing could be added to your cart.');
 
         if ($skipped !== []) {
-            $message .= ' No longer available or out of stock: '.implode(', ', $skipped).'.';
+            $message .= ' '.__('No longer available or out of stock: :items.', ['items' => implode(', ', $skipped)]);
         }
 
         return redirect()->route('cart.index')->with('status', $message);

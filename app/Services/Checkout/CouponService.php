@@ -24,27 +24,27 @@ class CouponService
     public function assertUsable(Coupon $coupon, int $subtotal, ?User $user = null, ?string $email = null): void
     {
         if (! $coupon->is_active) {
-            throw new CartException("That code isn't valid.");
+            throw new CartException(__("That code isn't valid."));
         }
 
         if ($coupon->starts_at?->isFuture()) {
-            throw new CartException("That code isn't active yet.");
+            throw new CartException(__("That code isn't active yet."));
         }
 
         if ($coupon->expires_at?->isPast()) {
-            throw new CartException('That code has expired.');
+            throw new CartException(__('That code has expired.'));
         }
 
         if ($coupon->usage_limit !== null && $coupon->used_count >= $coupon->usage_limit) {
-            throw new CartException('That code has been fully redeemed.');
+            throw new CartException(__('That code has been fully redeemed.'));
         }
 
         if ($subtotal < $coupon->min_subtotal) {
-            throw new CartException('Spend at least '.Money::format($coupon->min_subtotal).' to use that code.');
+            throw new CartException(__('Spend at least :amount to use that code.', ['amount' => Money::format($coupon->min_subtotal)]));
         }
 
         if ($coupon->per_user_limit !== null && $this->timesUsedBy($coupon, $user, $email) >= $coupon->per_user_limit) {
-            throw new CartException("You've already used that code.");
+            throw new CartException(__("You've already used that code."));
         }
     }
 

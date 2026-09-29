@@ -29,14 +29,15 @@ class ShopComposer
     {
         return once(fn (): array => [
             'name' => Setting::value('shop.name', config('app.name')),
-            'tagline' => Setting::value('shop.tagline', ''),
-            'description' => Setting::value('seo.default_description', ''),
-            'announcement' => Setting::value('shop.announcement', 'Free delivery on larger orders · Raw honey straight from the apiary'),
+            'logoUrl' => Setting::logoUrl(),
+            'tagline' => Setting::translated('shop.tagline', ''),
+            'description' => Setting::translated('seo.default_description', ''),
+            'announcement' => Setting::translated('shop.announcement') ?: __('Free delivery on larger orders · Raw honey straight from the apiary'),
             'email' => Setting::value('contact.email'),
             'phone' => Setting::value('contact.phone'),
             'whatsapp' => Setting::value('contact.whatsapp', config('shop.whatsapp_number')),
             'address' => Setting::value('contact.address'),
-            'hours' => Setting::value('contact.hours'),
+            'hours' => Setting::translated('contact.hours'),
             'social' => array_filter([
                 'Facebook' => Setting::value('social.facebook'),
                 'Instagram' => Setting::value('social.instagram'),
@@ -47,14 +48,24 @@ class ShopComposer
     }
 
     /**
+     * Cached with every language's names; the visitor's is picked per request.
+     *
      * @return array<int, array{name: string, slug: string}>
      */
     private function navCategories(): array
     {
-        return once(fn (): array => Cache::remember(
-            self::NAV_CACHE_KEY,
-            now()->addHour(),
-            fn (): array => Category::query()->active()->ordered()->get(['name', 'slug'])->toArray(),
+        $locale = app()->getLocale();
+
+        return once(fn (): array => array_map(
+            fn (array $category): array => [
+                'name' => filled($translated = $category['translations'][$locale]['name'] ?? null) ? $translated : $category['name'],
+                'slug' => $category['slug'],
+            ],
+            Cache::remember(
+                self::NAV_CACHE_KEY,
+                now()->addHour(),
+                fn (): array => Category::query()->active()->ordered()->get(['name', 'slug', 'translations'])->toArray(),
+            ),
         ));
     }
 }

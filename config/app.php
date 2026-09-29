@@ -86,6 +86,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Storefront Languages
+    |--------------------------------------------------------------------------
+    |
+    | Languages shoppers can switch between. The admin panel is English only.
+    |
+    */
+
+    'locales' => [
+        'sw' => ['name' => 'Kiswahili', 'short' => 'SW'],
+        'en' => ['name' => 'English', 'short' => 'EN'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |
@@ -121,6 +135,22 @@ return [
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Site Developer
+    |--------------------------------------------------------------------------
+    |
+    | Shown in the storefront footer credit.
+    |
+    */
+
+    'developer' => [
+        'name' => 'CHANI Technologies',
+        'url' => 'https://www.chanitech.co.tz',
+        'phone' => '+255 713 209 535',
+        'email' => 'info@chanitech.co.tz',
     ],
 
 ];

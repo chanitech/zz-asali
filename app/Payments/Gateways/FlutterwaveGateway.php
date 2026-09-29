@@ -57,13 +57,13 @@ class FlutterwaveGateway implements PaymentGateway
                 'meta' => ['order' => $order->number],
             ]);
         } catch (ConnectionException) {
-            throw new PaymentException('We could not reach the payment provider. Please try again.');
+            throw new PaymentException(__('We could not reach the payment provider. Please try again.'));
         }
 
         $link = $response->json('data.link');
 
         if (! $response->successful() || $response->json('status') !== 'success' || ! is_string($link)) {
-            throw new PaymentException('The payment provider could not start your payment. Please try again.');
+            throw new PaymentException(__('The payment provider could not start your payment. Please try again.'));
         }
 
         return new PaymentInitiation(redirectUrl: $link);
@@ -106,7 +106,7 @@ class FlutterwaveGateway implements PaymentGateway
         try {
             $response = $this->client()->get('/transactions/verify_by_reference', ['tx_ref' => $reference]);
         } catch (ConnectionException) {
-            throw new PaymentException('We could not reach the payment provider.');
+            throw new PaymentException(__('We could not reach the payment provider.'));
         }
 
         $data = $response->json('data');

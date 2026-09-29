@@ -2,8 +2,10 @@
     $h = $tone['honey'];
     $hl = $tone['light'];
     $hd = $tone['dark'];
-    $ink = '#2E2E2B';
+    $ink = '#342A20';
     $paper = '#FFFFFF';
+    $lid = '#C8161C';
+    $cap = '#F3B420';
 
     // Deterministic pseudo-random numbers so the same product always draws the same picture.
     $rand = fn (int $i): float => (crc32($uid.$i) % 1000) / 1000;
@@ -48,8 +50,8 @@
         @switch($shape)
             @case('jar')
             @case('granules')
-                <rect x="138" y="88" width="124" height="34" rx="8" fill="{{ $ink }}" />
-                <rect x="138" y="88" width="124" height="8" rx="4" fill="#fff" opacity=".2" />
+                <rect x="138" y="88" width="124" height="34" rx="8" fill="{{ $lid }}" />
+                <rect x="138" y="88" width="124" height="8" rx="4" fill="#fff" opacity=".25" />
                 <path d="M126 150q0-24 24-24h100q24 0 24 24v150q0 34-34 34h-80q-34 0-34-34z" fill="#fff" fill-opacity=".55" stroke="#D9D9D2" stroke-width="3" />
                 <path d="M134 176h132v124q0 26-26 26h-80q-26 0-26-26z" fill="{{ $shape === 'granules' ? '#F7D774' : $h }}" />
                 @if ($shape === 'granules')
@@ -61,7 +63,7 @@
                 @endif
                 <rect x="150" y="214" width="100" height="72" rx="10" fill="{{ $paper }}" />
                 <path d="M200 222l14 8v16l-14 8-14-8v-16z" fill="{{ $h }}" />
-                <rect x="168" y="264" width="64" height="6" rx="3" fill="{{ $ink }}" opacity=".7" />
+                <rect x="168" y="264" width="64" height="6" rx="3" fill="{{ $lid }}" opacity=".85" />
                 <rect x="180" y="274" width="40" height="5" rx="2.5" fill="{{ $ink }}" opacity=".4" />
                 <rect x="138" y="160" width="8" height="150" rx="4" fill="#fff" opacity=".5" />
                 @break
@@ -128,8 +130,8 @@
                 @break
 
             @case('tub')
-                <rect x="104" y="196" width="192" height="40" rx="12" fill="{{ $ink }}" />
-                <rect x="104" y="196" width="192" height="8" rx="4" fill="#fff" opacity=".2" />
+                <rect x="104" y="196" width="192" height="40" rx="12" fill="{{ $lid }}" />
+                <rect x="104" y="196" width="192" height="8" rx="4" fill="#fff" opacity=".25" />
                 <rect x="112" y="232" width="176" height="104" rx="18" fill="{{ $paper }}" stroke="#D9D9D2" stroke-width="3" />
                 <rect x="112" y="290" width="176" height="46" rx="16" fill="{{ $h }}" />
                 <path d="M200 244l14 8v16l-14 8-14-8v-16z" fill="{{ $h }}" />
@@ -147,11 +149,12 @@
                 @break
 
             @case('bottle')
-                <rect x="178" y="68" width="44" height="28" rx="6" fill="{{ $ink }}" />
+                <rect x="178" y="68" width="44" height="28" rx="6" fill="{{ $cap }}" />
                 <path d="M182 96h36v50q0 30 30 50v110q0 28-28 28h-40q-28 0-28-28V196q30-20 30-50z" fill="{{ $hl }}" stroke="#D9D9D2" stroke-width="3" />
                 <path d="M152 206q30-14 48-14t48 14v100q0 28-28 28h-40q-28 0-28-28z" fill="{{ $h }}" opacity=".85" />
                 <rect x="160" y="236" width="80" height="66" rx="8" fill="{{ $paper }}" />
                 <path d="M200 244l13 7.5v15L200 274l-13-7.5v-15z" fill="{{ $h }}" />
+                <rect x="170" y="284" width="60" height="6" rx="3" fill="{{ $lid }}" opacity=".85" />
                 <rect x="164" y="150" width="7" height="160" rx="3.5" fill="#fff" opacity=".45" />
                 @break
 

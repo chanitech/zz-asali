@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\WholesaleStatus;
+use App\Support\Locale;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,9 +18,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'phone', 'company_name', 'password'])]
+// wholesale_status, wholesale_approved_at and is_active are here for the admin panel's
+// User CRUD; every public-facing update (registration, profile) validates its own narrow
+// field list before calling fill(), so this does not open them to a customer.
+#[Fillable(['name', 'email', 'phone', 'company_name', 'password', 'wholesale_status', 'wholesale_approved_at', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
@@ -85,5 +90,11 @@ class User extends Authenticatable implements FilamentUser
     public function wishlist(): BelongsToMany
     {
         return $this->belongsToMany(Product::class, 'wishlists')->withTimestamps();
+    }
+
+    /** Emails and texts go out in the language the customer uses on the storefront. */
+    public function preferredLocale(): ?string
+    {
+        return Locale::isSupported($this->locale) ? $this->locale : null;
     }
 }

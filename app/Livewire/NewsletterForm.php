@@ -21,7 +21,7 @@ class NewsletterForm extends Component
         $key = 'newsletter:'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-            $this->addError('email', 'Too many attempts. Please try again in a minute.');
+            $this->addError('email', __('Too many attempts. Please try again in a minute.'));
 
             return;
         }

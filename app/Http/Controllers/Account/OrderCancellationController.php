@@ -19,6 +19,6 @@ class OrderCancellationController extends Controller
     {
         $transition->handle($order, OrderStatus::Cancelled, $request->user(), 'Cancelled by the customer');
 
-        return redirect()->route('account.orders.show', $order)->with('status', "Order {$order->number} was cancelled.");
+        return redirect()->route('account.orders.show', $order)->with('status', __('Order :number was cancelled.', ['number' => $order->number]));
     }
 }

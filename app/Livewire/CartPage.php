@@ -91,6 +91,6 @@ class CartPage extends Component
 
     public function render(): View
     {
-        return view('livewire.cart-page')->layout('components.shop-layout', ['title' => 'Your cart', 'noindex' => true]);
+        return view('livewire.cart-page')->layout('components.shop-layout', ['title' => __('Your cart'), 'noindex' => true]);
     }
 }

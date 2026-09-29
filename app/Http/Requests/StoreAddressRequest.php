@@ -36,9 +36,9 @@ class StoreAddressRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Enter a valid phone number, like +255 712 345 678.',
-            'region.required' => 'Choose your region.',
-            'region.in' => 'Choose your region from the list.',
+            'phone.regex' => __('Enter a valid phone number, like +255 712 345 678.'),
+            'region.required' => __('Choose your region.'),
+            'region.in' => __('Choose your region from the list.'),
         ];
     }
 
@@ -47,6 +47,15 @@ class StoreAddressRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['line1' => 'address', 'line2' => 'address line 2', 'recipient_name' => 'name', 'postal_code' => 'postal code'];
+        return [
+            'label' => __('label'),
+            'recipient_name' => __('name'),
+            'phone' => __('phone'),
+            'line1' => __('address'),
+            'line2' => __('address line 2'),
+            'city' => __('city'),
+            'region' => __('region'),
+            'postal_code' => __('postal code'),
+        ];
     }
 }

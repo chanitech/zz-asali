@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! $this->app->isProduction());
 
         View::composer(
-            ['home', 'components.shop-layout', 'components.shop.header', 'components.shop.footer'],
+            ['home', 'components.shop-layout', 'components.shop.header', 'components.shop.footer', 'components.shop.hero-slider'],
             ShopComposer::class,
         );
 

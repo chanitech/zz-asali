@@ -13,7 +13,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $metaDescription }}">
-        <link rel="canonical" href="{{ url()->current() }}">
+        <link rel="canonical" href="{{ url()->current() }}{{ app()->getLocale() !== \App\Support\Locale::default() ? '?lang='.app()->getLocale() : '' }}">
+        @foreach (\App\Support\Locale::supported() as $code)
+            <link rel="alternate" hreflang="{{ $code }}" href="{{ url()->current() }}?lang={{ $code }}">
+        @endforeach
+        <link rel="alternate" hreflang="x-default" href="{{ url()->current() }}">
+        <meta property="og:locale" content="{{ app()->getLocale() === 'sw' ? 'sw_TZ' : 'en_GB' }}">
         @if ($noindex)
             <meta name="robots" content="noindex, nofollow">
         @endif
@@ -35,7 +40,15 @@
         {{ $head ?? '' }}
     </head>
     <body class="flex min-h-screen flex-col">
-        <a href="#main" class="sr-only rounded-full bg-ink-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">Skip to content</a>
+        <a href="#main" class="sr-only rounded-full bg-ink-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">{{ __('Skip to content') }}</a>
+
+        <div
+            x-data="{ pct: 0 }"
+            @scroll.window="pct = (document.documentElement.scrollHeight - window.innerHeight) > 0 ? (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100 : 0"
+            class="fixed inset-x-0 top-0 z-[60] h-[3px] bg-gradient-to-r from-chili-600 via-honey-500 to-leaf-600 transition-[width] duration-100 ease-linear"
+            :style="`width: ${pct}%`"
+            aria-hidden="true"
+        ></div>
 
         <x-shop.header />
 

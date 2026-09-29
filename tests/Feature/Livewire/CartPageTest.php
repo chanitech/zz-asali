@@ -174,7 +174,7 @@ class CartPageTest extends TestCase
         $this->cartFor($user, [[$this->variant(price: 60000), 2]]);
 
         Livewire::actingAs($user)->test(CartPage::class)
-            ->assertSee("You've unlocked free standard delivery in Dar es Salaam", false)
+            ->assertSee("You've unlocked free standard delivery in Dar es Salaam")
             ->assertSeeHtml('aria-valuenow="100"');
     }
 

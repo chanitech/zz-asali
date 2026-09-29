@@ -112,8 +112,8 @@ class CartService
         if ($max > 0 && $quantity > $max) {
             $quantity = $max;
             $notice = $max === (int) config('shop.max_line_quantity')
-                ? "You can order up to {$max} of one item."
-                : "Only {$max} left in stock.";
+                ? __('You can order up to :max of one item.', ['max' => $max])
+                : __('Only :count left in stock.', ['count' => $max]);
         }
 
         if ($max > 0) {
@@ -138,14 +138,14 @@ class CartService
     public function applyCoupon(string $code): Coupon
     {
         if (trim($code) === '') {
-            throw new CartException('Enter a discount code.');
+            throw new CartException(__('Enter a discount code.'));
         }
 
-        $coupon = $this->coupons->find($code) ?? throw new CartException("That code isn't valid.");
+        $coupon = $this->coupons->find($code) ?? throw new CartException(__("That code isn't valid."));
         $summary = $this->summary();
 
         if ($summary->isEmpty()) {
-            throw new CartException('Add something to your cart first.');
+            throw new CartException(__('Add something to your cart first.'));
         }
 
         $this->coupons->assertUsable($coupon, $summary->subtotal, auth()->user());
@@ -178,16 +178,16 @@ class CartService
                 continue;
             }
 
-            $name = "{$line->product->name} ({$line->variant->label})";
+            $name = "{$line->product->tr('name')} ({$line->variant->tr('label')})";
             $stillBuyable = $this->availability->issueFor($line->variant, 1, auth()->user()) === null;
 
             if ($stillBuyable) {
                 $quantity = $this->availability->maxQuantity($line->variant);
                 $line->item->update(['quantity' => $quantity]);
-                $notices[] = "We reduced {$name} to {$quantity} because that is all we have.";
+                $notices[] = __('We reduced :name to :quantity because that is all we have.', ['name' => $name, 'quantity' => $quantity]);
             } else {
                 $line->item->delete();
-                $notices[] = "{$name} is no longer available and was removed from your cart.";
+                $notices[] = __(':name is no longer available and was removed from your cart.', ['name' => $name]);
             }
         }
 
@@ -288,20 +288,20 @@ class CartService
         }
 
         if ($max === (int) config('shop.max_line_quantity') && $variant->stock >= $max) {
-            throw new CartException("You can order up to {$max} of one item.");
+            throw new CartException(__('You can order up to :max of one item.', ['max' => $max]));
         }
 
         throw new CartException($inCart > 0
-            ? "You already have {$inCart} in your cart, and only {$variant->stock} are in stock."
-            : "Only {$variant->stock} left in stock.");
+            ? __('You already have :count in your cart, and only :stock are in stock.', ['count' => $inCart, 'stock' => $variant->stock])
+            : __('Only :count left in stock.', ['count' => $variant->stock]));
     }
 
     private function sentence(CartIssue $issue, ProductVariant $variant): string
     {
         return match ($issue) {
-            CartIssue::SoldOut => "Sorry, {$variant->product->name} ({$variant->label}) is sold out.",
-            CartIssue::WholesaleOnly => 'This product is for approved wholesale accounts only.',
-            default => 'Sorry, that product is no longer available.',
+            CartIssue::SoldOut => __('Sorry, :name (:size) is sold out.', ['name' => $variant->product->tr('name'), 'size' => $variant->tr('label')]),
+            CartIssue::WholesaleOnly => __('This product is for approved wholesale accounts only.'),
+            default => __('Sorry, that product is no longer available.'),
         };
     }
 
@@ -352,7 +352,7 @@ class CartService
         } catch (CartException $e) {
             $cart->update(['coupon_id' => null]);
 
-            return [null, 0, "{$coupon->code} was removed. {$e->getMessage()}"];
+            return [null, 0, __(':code was removed.', ['code' => $coupon->code]).' '.$e->getMessage()];
         }
 
         return [$coupon, $this->coupons->discountFor($coupon, $subtotal), null];

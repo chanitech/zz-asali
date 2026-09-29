@@ -14,9 +14,11 @@
         @livewireStyles
     </head>
     <body>
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-mist">
+        <div class="relative min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-mist bg-honeycomb">
+            <x-shop.language-switch class="absolute right-4 top-4" />
+
             <div>
-                <a href="/">
+                <a href="{{ route('home') }}" aria-label="{{ __(':name home', ['name' => config('app.name')]) }}">
                     <x-application-logo class="h-16 w-16" />
                 </a>
             </div>

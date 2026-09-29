@@ -23,9 +23,9 @@ class HomeController extends Controller
         $featured = $shelf()->featured()->orderByDesc('units_sold')->limit(8)->get();
 
         return view('home', [
-            'hero' => Banner::live()->with('media')->where('placement', BannerPlacement::HomeHero)->first(),
+            'heroSlides' => Banner::live()->with('media')->where('placement', BannerPlacement::HomeHero)->get(),
             'promo' => Banner::live()->with('media')->where('placement', BannerPlacement::HomePromo)->first(),
-            'categories' => Category::query()->active()->ordered()
+            'categories' => Category::query()->active()->ordered()->with('media')
                 ->withCount(['products' => fn (Builder $products) => $products->where('is_active', true)->visibleTo($user)])
                 ->get(),
             'featured' => $featured,

@@ -25,13 +25,13 @@ class WishlistController extends Controller
 
         $request->user()->wishlist()->syncWithoutDetaching([$product->id]);
 
-        return back()->with('status', "{$product->name} was added to your wishlist.");
+        return back()->with('status', __(':name was added to your wishlist.', ['name' => $product->tr('name')]));
     }
 
     public function destroy(Request $request, Product $product): RedirectResponse
     {
         $request->user()->wishlist()->detach($product->id);
 
-        return back()->with('status', "{$product->name} was removed from your wishlist.");
+        return back()->with('status', __(':name was removed from your wishlist.', ['name' => $product->tr('name')]));
     }
 }

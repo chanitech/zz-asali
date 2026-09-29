@@ -12,19 +12,23 @@ class SettingsSeeder extends Seeder
         // firstOrCreate-style: re-seeding never overwrites what an admin has edited.
         $defaults = [
             'general' => [
-                'shop.name' => 'Golden Hive Honey',
-                'shop.tagline' => 'Pure. Raw. From the hive.',
+                'shop.name' => 'Z&Z Asali',
+                'shop.tagline' => 'Pure wildflower honey',
+                'shop.tagline_sw' => 'Asali ya Maua Asili',
+                'shop.default_locale' => config('shop.default_locale'),
                 'shop.currency' => config('shop.currency'),
                 'shop.tax_rate' => config('shop.tax_rate'),
-                'seo.default_description' => 'Raw, unfiltered honey and hive products, harvested by local beekeepers and delivered to your door.',
+                'seo.default_description' => 'Raw honey (unheated) from clean Tanzanian forests. 100% authentic, never mixed with sugar or chemicals. Available in Dar es Salaam — Buguruni Sokoni and Kariakoo.',
+                'seo.default_description_sw' => 'Asali mbichi (isiyopitishwa moto) kutoka misitu safi ya Tanzania. 100% asili, haijachanganywa na sukari wala kemikali. Inapatikana Dar es Salaam — Buguruni Sokoni na Kariakoo.',
             ],
             'contact' => [
-                'contact.email' => 'hello@goldenhive.test',
-                'contact.phone' => '+255 700 000 000',
+                'contact.email' => 'hello@zzasali.test',
+                'contact.phone' => '+255 716 086 246',
                 'contact.whatsapp' => config('shop.whatsapp_number'),
-                'contact.address' => 'Mikocheni B, Dar es Salaam, Tanzania',
+                'contact.address' => 'Buguruni Sokoni & Kariakoo, Dar es Salaam, Tanzania',
                 'contact.hours' => 'Mon–Sat, 8:00–18:00',
-                'contact.map_query' => 'Mikocheni B, Dar es Salaam',
+                'contact.hours_sw' => 'Jumatatu–Jumamosi, saa 2:00 asubuhi – saa 12:00 jioni',
+                'contact.map_query' => 'Buguruni Sokoni, Dar es Salaam',
             ],
             'social' => [
                 'social.facebook' => '',

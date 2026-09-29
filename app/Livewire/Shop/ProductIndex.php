@@ -153,7 +153,7 @@ class ProductIndex extends Component
         $chips = [];
 
         foreach (['type' => 'honey-type', 'source' => 'floral-source'] as $group => $attributeSlug) {
-            $values = $this->facets->get($attributeSlug)?->values->pluck('value', 'slug') ?? collect();
+            $values = $this->facets->get($attributeSlug)?->values->mapWithKeys(fn ($value) => [$value->slug => $value->tr('value')]) ?? collect();
 
             foreach ($this->{$group} as $slug) {
                 if (is_string($slug) && $values->has($slug)) {
@@ -164,7 +164,7 @@ class ProductIndex extends Component
 
         foreach ($this->size as $key) {
             if (is_string($key) && isset(self::SIZES[$key])) {
-                $chips[] = ['label' => self::SIZES[$key][0], 'group' => 'size', 'value' => $key];
+                $chips[] = ['label' => __(self::SIZES[$key][0]), 'group' => 'size', 'value' => $key];
             }
         }
 
@@ -175,8 +175,8 @@ class ProductIndex extends Component
             $chips[] = [
                 'label' => match (true) {
                     $min !== null && $max !== null => Money::format($min).' – '.Money::format($max),
-                    $min !== null => 'From '.Money::format($min),
-                    default => 'Up to '.Money::format($max),
+                    $min !== null => __('From :amount', ['amount' => Money::format($min)]),
+                    default => __('Up to :amount', ['amount' => Money::format($max)]),
                 },
                 'group' => 'price',
                 'value' => null,
@@ -184,7 +184,7 @@ class ProductIndex extends Component
         }
 
         if ($this->inStock) {
-            $chips[] = ['label' => 'In stock', 'group' => 'stock', 'value' => null];
+            $chips[] = ['label' => __('In stock'), 'group' => 'stock', 'value' => null];
         }
 
         return $chips;
@@ -315,8 +315,8 @@ class ProductIndex extends Component
         $category = $this->category;
 
         return view('livewire.shop.product-index')->layout('components.shop-layout', [
-            'title' => $category?->meta_title ?: ($category?->name ?? 'Shop'),
-            'description' => $category?->meta_description ?: $category?->description,
+            'title' => $category ? ($category->tr('meta_title') ?: $category->tr('name')) : __('Shop'),
+            'description' => $category ? ($category->tr('meta_description') ?: $category->tr('description')) : null,
         ]);
     }
 }

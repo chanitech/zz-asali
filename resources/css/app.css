@@ -78,4 +78,119 @@
     .prose-honey img {
         @apply rounded-2xl;
     }
+
+    /* Entrance animation for above-the-fold content that x-intersect can't trigger. */
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(1.25rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in-up {
+        animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* ---------- Home hero slider ----------
+       Slides share one grid cell so the section is as tall as the tallest slide;
+       inactive slides are hidden (and out of the tab order) once they fade out. */
+    .hero-slider {
+        display: grid;
+    }
+
+    .hero-slide {
+        grid-area: 1 / 1;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+    }
+
+    .hero-slide.is-active {
+        z-index: 1;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.9s ease, visibility 0s;
+    }
+
+    .hero-bg {
+        position: absolute;
+        inset: 0;
+        /* Slide photos keep their subject right of centre, clear of the headline. */
+        background-position: 68% center;
+        background-size: cover;
+        transform: scale(1.06);
+        will-change: transform;
+    }
+
+    .hero-slide.is-active .hero-bg {
+        animation: hero-kenburns 11s ease-out both;
+    }
+
+    /* Phones and tablets: the text spans the whole photo, so darken all of it. */
+    .hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(23, 17, 11, 0.9), rgba(23, 17, 11, 0.62) 55%, rgba(23, 17, 11, 0.5));
+    }
+
+    @media (min-width: 1024px) {
+        .hero-scrim {
+            background:
+                linear-gradient(100deg, rgba(23, 17, 11, 0.92) 0%, rgba(23, 17, 11, 0.74) 34%, rgba(23, 17, 11, 0.25) 60%, rgba(23, 17, 11, 0) 100%),
+                linear-gradient(to top, rgba(23, 17, 11, 0.6), rgba(23, 17, 11, 0) 40%);
+        }
+    }
+
+    .hero-copy > * {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    .hero-slide.is-active .hero-copy > * {
+        animation: hero-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .hero-slide.is-active .hero-copy > :nth-child(1) { animation-delay: 0.25s; }
+    .hero-slide.is-active .hero-copy > :nth-child(2) { animation-delay: 0.35s; }
+    .hero-slide.is-active .hero-copy > :nth-child(3) { animation-delay: 0.45s; }
+    .hero-slide.is-active .hero-copy > :nth-child(4) { animation-delay: 0.55s; }
+    .hero-slide.is-active .hero-copy > :nth-child(5) { animation-delay: 0.65s; }
+
+    .hero-accent {
+        background: linear-gradient(92deg, #fbcb4b 0%, #fff1b8 30%, #f3b420 60%, #fbcb4b 100%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: hero-shimmer 7s ease-in-out infinite;
+    }
+
+    .hero-scroll-cue span {
+        animation: hero-scroll-cue 1.8s ease-in-out infinite;
+    }
+
+    @keyframes hero-kenburns {
+        from { transform: scale(1.08) translate3d(-1%, 0.5%, 0); }
+        to { transform: scale(1) translate3d(0, 0, 0); }
+    }
+
+    @keyframes hero-in {
+        to { opacity: 1; transform: none; }
+    }
+
+    @keyframes hero-shimmer {
+        0%, 100% { background-position: 0% center; }
+        50% { background-position: 100% center; }
+    }
+
+    @keyframes hero-scroll-cue {
+        0% { opacity: 0; transform: translateY(0); }
+        35% { opacity: 1; }
+        65% { opacity: 1; transform: translateY(12px); }
+        100% { opacity: 0; transform: translateY(12px); }
+    }
 }

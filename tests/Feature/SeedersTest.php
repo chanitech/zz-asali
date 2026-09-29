@@ -9,6 +9,7 @@ use App\Models\ProductVariant;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ProductSeeder;
+use Database\Seeders\SwahiliContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -83,5 +84,49 @@ class SeedersTest extends TestCase
 
         $this->assertTrue($drum->is_wholesale_only);
         $this->assertGreaterThan(0, $drum->variants->first()->wholesalePrices()->count());
+    }
+
+    public function test_the_seeded_catalogue_reads_in_kiswahili(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(0, Product::withTrashed()->whereNull('translations->sw->name')->count());
+        $this->assertSame(0, Category::whereNull('translations->sw->name')->count());
+        $this->assertSame('Asali ya Mikakaya', Product::where('slug', 'acacia-honey')->first()->tr('name', 'sw'));
+        $this->assertSame('Kikapu', ProductVariant::where('label', 'Hamper')->first()->tr('label', 'sw'));
+    }
+
+    public function test_reseeding_kiswahili_keeps_what_an_admin_wrote(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $acacia = Product::where('slug', 'acacia-honey')->first();
+        $acacia->setTranslations('sw', [...$acacia->translations['sw'], 'name' => 'Asali ya Acacia'])->save();
+
+        $this->seed(SwahiliContentSeeder::class);
+
+        $this->assertSame('Asali ya Acacia', $acacia->fresh()->tr('name', 'sw'));
+    }
+
+    public function test_wildflower_honey_is_sold_in_the_poster_sizes_and_prices(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $sizes = Product::where('slug', 'wildflower-raw-honey')->firstOrFail()
+            ->variants()->orderBy('sort_order')->get()
+            ->map(fn (ProductVariant $variant) => [$variant->label, $variant->price])->all();
+
+        $this->assertSame([['300g', 3500], ['500g', 5000], ['900g', 10000], ['1kg', 12000]], $sizes);
+    }
+
+    public function test_reseeding_retires_sizes_dropped_from_the_catalogue(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $dropped = ProductVariant::factory()
+            ->for(Product::where('slug', 'wildflower-raw-honey')->firstOrFail())
+            ->create(['sku' => 'GH-RAW-002-5L', 'label' => '5 L']);
+
+        $this->seed(ProductSeeder::class);
+
+        $this->assertSoftDeleted($dropped);
     }
 }

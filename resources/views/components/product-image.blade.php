@@ -12,7 +12,7 @@
 @if ($photo)
     <img src="{{ $photo->getUrl($conversion) }}"
          @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif
-         alt="{{ $product->name }}"
+         alt="{{ $product->tr('name') }}"
          class="h-full w-full object-cover"
          loading="{{ $eager ? 'eager' : 'lazy' }}"
          decoding="async">

@@ -37,7 +37,7 @@ class AddressController extends Controller
             $user->addresses()->create($request->safe()->except('is_default') + ['is_default' => $makeDefault]);
         });
 
-        return redirect()->route('account.addresses.index')->with('status', 'Address saved.');
+        return redirect()->route('account.addresses.index')->with('status', __('Address saved.'));
     }
 
     public function edit(Address $address): View
@@ -59,7 +59,7 @@ class AddressController extends Controller
             $address->update($request->safe()->except('is_default') + ['is_default' => $request->boolean('is_default') || $address->is_default]);
         });
 
-        return redirect()->route('account.addresses.index')->with('status', 'Address updated.');
+        return redirect()->route('account.addresses.index')->with('status', __('Address updated.'));
     }
 
     public function destroy(Request $request, Address $address): RedirectResponse
@@ -75,6 +75,6 @@ class AddressController extends Controller
             }
         });
 
-        return redirect()->route('account.addresses.index')->with('status', 'Address removed.');
+        return redirect()->route('account.addresses.index')->with('status', __('Address removed.'));
     }
 }

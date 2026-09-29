@@ -1,12 +1,12 @@
-<x-account.layout title="My reviews">
+<x-account.layout :title="__('My reviews')">
     @if ($reviews->isEmpty())
-        <p class="rounded-3xl bg-white p-8 text-center text-ink-600 shadow-card">You haven't reviewed anything yet. After an order arrives, you can review it from your order page.</p>
+        <p class="rounded-3xl bg-white p-8 text-center text-ink-600 shadow-card">{{ __("You haven't reviewed anything yet. After an order arrives, you can review it from your order page.") }}</p>
     @else
         <ul class="space-y-4">
             @foreach ($reviews as $review)
                 <li class="rounded-3xl bg-white p-6 shadow-card">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <a href="{{ route('products.show', $review->product) }}" class="font-semibold hover:text-honey-800">{{ $review->product->name }}</a>
+                        <a href="{{ route('products.show', $review->product) }}" class="font-semibold hover:text-honey-800">{{ $review->product->tr('name') }}</a>
                         <x-badge :tone="match ($review->status->value) { 'approved' => 'leaf', 'rejected' => 'red', default => 'honey' }">{{ $review->status->getLabel() }}</x-badge>
                     </div>
                     <x-rating-stars :rating="$review->rating" class="mt-2" />

@@ -20,7 +20,7 @@ class NewsletterFormTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('subscribed', true)
             ->assertSet('email', '')
-            ->assertSee("You're on the list", false);
+            ->assertSee("You're on the list");
 
         $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'amina@example.com', 'unsubscribed_at' => null]);
         $this->assertDatabaseCount('newsletter_subscribers', 1);

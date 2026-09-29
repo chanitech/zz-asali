@@ -99,7 +99,7 @@ class Checkout extends Component
         $key = 'checkout:'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($key, 10)) {
-            $this->addError('checkout', 'Too many attempts. Please wait a minute and try again.');
+            $this->addError('checkout', __('Too many attempts. Please wait a minute and try again.'));
 
             return null;
         }
@@ -113,7 +113,7 @@ class Checkout extends Component
         if (! $summary->canCheckout()) {
             $this->changes = $cart->reconcile();
             $this->dispatch('cart-updated');
-            $this->addError('checkout', 'Some items in your cart changed. Please review your order and try again.');
+            $this->addError('checkout', __('Some items in your cart changed. Please review your order and try again.'));
 
             return $cart->summary()->isEmpty() ? $this->redirectRoute('cart.index') : null;
         }
@@ -237,10 +237,10 @@ class Checkout extends Component
     protected function messages(): array
     {
         return [
-            'phone.regex' => 'Enter a valid phone number, like +255 712 345 678.',
-            'region.required' => 'Choose your region.',
-            'region.in' => 'Choose your region from the list.',
-            'shippingMethodId.required' => 'Choose a delivery option.',
+            'phone.regex' => __('Enter a valid phone number, like +255 712 345 678.'),
+            'region.required' => __('Choose your region.'),
+            'region.in' => __('Choose your region from the list.'),
+            'shippingMethodId.required' => __('Choose a delivery option.'),
         ];
     }
 
@@ -250,11 +250,17 @@ class Checkout extends Component
     protected function validationAttributes(): array
     {
         return [
-            'line1' => 'address',
-            'line2' => 'address line 2',
-            'postalCode' => 'postal code',
-            'shippingMethodId' => 'delivery option',
-            'paymentMethod' => 'payment method',
+            'name' => __('name'),
+            'email' => __('email'),
+            'phone' => __('phone'),
+            'line1' => __('address'),
+            'line2' => __('address line 2'),
+            'city' => __('city'),
+            'region' => __('region'),
+            'postalCode' => __('postal code'),
+            'shippingMethodId' => __('delivery option'),
+            'paymentMethod' => __('payment method'),
+            'notes' => __('notes'),
         ];
     }
 
@@ -290,6 +296,6 @@ class Checkout extends Component
 
     public function render(): View
     {
-        return view('livewire.checkout')->layout('components.shop-layout', ['title' => 'Checkout', 'noindex' => true]);
+        return view('livewire.checkout')->layout('components.shop-layout', ['title' => __('Checkout'), 'noindex' => true]);
     }
 }

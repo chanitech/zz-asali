@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ReviewStatus;
 use App\Models\Concerns\HasSlug;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +24,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[RouteKey('slug')]
 class Product extends Model implements HasMedia
 {
-    use HasFactory, HasSlug, InteractsWithMedia, SoftDeletes;
+    use HasFactory, HasSlug, HasTranslations, InteractsWithMedia, SoftDeletes;
 
     /** Mirrors the column defaults so a freshly created model matches what the database holds. */
     protected $attributes = [
@@ -118,7 +119,7 @@ class Product extends Model implements HasMedia
     public function scopeForCards(Builder $query): void
     {
         $query->with([
-            'category:id,name,slug',
+            'category:id,name,slug,translations',
             'variants' => fn ($variants) => $variants->where('is_active', true),
             'media',
         ]);
@@ -142,7 +143,11 @@ class Product extends Model implements HasMedia
                 $query->whereRaw('MATCH(products.name, products.short_description, products.description) AGAINST (? IN BOOLEAN MODE)', [$prefixes]);
             }
 
-            $query->orWhere('products.name', 'like', '%'.addcslashes($term, '%_\\').'%');
+            $like = '%'.addcslashes($term, '%_\\').'%';
+
+            // Translated names and descriptions (e.g. Kiswahili) live in the JSON column.
+            $query->orWhere('products.name', 'like', $like)
+                ->orWhere('products.translations', 'like', $like);
         });
     }
 

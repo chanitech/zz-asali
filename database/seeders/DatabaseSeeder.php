@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             ShippingSeeder::class,
             ProductSeeder::class,
             ContentSeeder::class,
+            SwahiliContentSeeder::class,
         ]);
 
         if (! app()->isProduction()) {

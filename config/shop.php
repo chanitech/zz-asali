@@ -15,6 +15,18 @@ return [
 
     'currency' => env('SHOP_CURRENCY', 'TZS'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Storefront language
+    |--------------------------------------------------------------------------
+    |
+    | Language a first-time visitor sees, until they pick one. The admin's
+    | Settings page overrides this. Must be a key of config('app.locales').
+    |
+    */
+
+    'default_locale' => env('SHOP_DEFAULT_LOCALE', 'sw'),
+
     'currencies' => [
         'TZS' => ['symbol' => 'TSh', 'decimals' => 0],
         'KES' => ['symbol' => 'KSh', 'decimals' => 2],

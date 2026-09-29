@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Support\Locale;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +18,7 @@ use Illuminate\Support\Str;
 
 #[Guarded([])]
 #[RouteKey('number')]
-class Order extends Model
+class Order extends Model implements HasLocalePreference
 {
     use HasFactory, Notifiable;
 
@@ -122,5 +124,11 @@ class Order extends Model
     public function isPaid(): bool
     {
         return $this->payment_status === PaymentStatus::Paid;
+    }
+
+    /** Emails and texts go out in the language the customer uses on the storefront. */
+    public function preferredLocale(): ?string
+    {
+        return Locale::isSupported($this->locale) ? $this->locale : null;
     }
 }
