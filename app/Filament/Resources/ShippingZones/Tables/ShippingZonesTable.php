@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ShippingZones\Tables;
 
+use App\Models\ShippingZone;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -18,7 +19,7 @@ class ShippingZonesTable
                 TextColumn::make('name')->searchable(),
                 TextColumn::make('regions')
                     ->label('Covers')
-                    ->formatStateUsing(fn (?array $state) => filled($state) ? implode(', ', $state) : 'Everywhere else')
+                    ->state(fn (ShippingZone $record): string => implode(', ', $record->regions ?? []) ?: 'Everywhere else')
                     ->wrap()
                     ->limit(60),
                 TextColumn::make('methods_count')

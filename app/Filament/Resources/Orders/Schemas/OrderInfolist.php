@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Orders\Schemas;
 
+use App\Models\Order;
 use App\Support\Money;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -42,13 +43,10 @@ class OrderInfolist
                                 TextEntry::make('shipping_method_name')->label('Method'),
                                 TextEntry::make('shipping_address')
                                     ->label('Address')
-                                    ->formatStateUsing(fn (array $state) => implode(', ', array_filter([
-                                        $state['recipient_name'] ?? null,
-                                        $state['line1'] ?? null,
-                                        $state['line2'] ?? null,
-                                        $state['city'] ?? null,
-                                        $state['region'] ?? null,
-                                    ]))),
+                                    ->state(fn (Order $record): string => collect(['recipient_name', 'line1', 'line2', 'city', 'region'])
+                                        ->map(fn (string $field) => $record->shipping_address[$field] ?? null)
+                                        ->filter()
+                                        ->implode(', ')),
                                 TextEntry::make('shipping_address.phone')->label('Delivery contact'),
                             ]),
                     ]),
