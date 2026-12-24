@@ -9,13 +9,9 @@
         : null;
 @endphp
 
-@if ($photo)
-    <img src="{{ $photo->getUrl($conversion) }}"
-         @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif
-         alt="{{ $product->tr('name') }}"
-         class="h-full w-full object-cover"
-         loading="{{ $eager ? 'eager' : 'lazy' }}"
-         decoding="async">
-@else
-    <x-product-art :product="$product" :frame="$index" />
-@endif
+<img src="{{ $photo?->getUrl($conversion) ?? \App\Support\StockPhoto::forProduct($product) }}"
+     @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif
+     alt="{{ $product->tr('name') }}"
+     {{ $attributes->class('h-full w-full object-cover') }}
+     loading="{{ $eager ? 'eager' : 'lazy' }}"
+     decoding="async">

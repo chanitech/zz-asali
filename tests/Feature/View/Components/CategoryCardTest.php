@@ -20,15 +20,14 @@ class CategoryCardTest extends TestCase
 
         $this->blade('<x-category-card :category="$category" />', ['category' => $category->fresh('media')])
             ->assertSee('raw-honey-card.webp', false)
-            ->assertDontSee('<svg', false);
+            ->assertDontSee('img/photos/', false);
     }
 
-    public function test_falls_back_to_the_illustration_without_a_photo(): void
+    public function test_falls_back_to_a_stock_photo_of_the_category_without_an_upload(): void
     {
-        $category = Category::factory()->create(['name' => 'Raw Honey']);
+        $category = Category::factory()->create(['name' => 'Honeycomb & Comb Honey', 'slug' => 'honeycomb-and-comb-honey']);
 
         $this->blade('<x-category-card :category="$category" />', ['category' => $category])
-            ->assertSee('<svg', false)
-            ->assertDontSee('<img', false);
+            ->assertSee('img/photos/bees-comb.webp', false);
     }
 }

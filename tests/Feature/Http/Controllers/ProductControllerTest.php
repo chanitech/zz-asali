@@ -9,6 +9,8 @@ use App\Models\Setting;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProductControllerTest extends TestCase
@@ -29,6 +31,26 @@ class ProductControllerTest extends TestCase
             ->assertSeeText('Dark and malty.')
             ->assertSeeText('Raw Jars')
             ->assertSeeText('TSh 9,500');
+    }
+
+    public function test_marks_the_stock_photo_of_a_product_without_its_own_photos_as_a_sample(): void
+    {
+        $product = Product::factory()->withVariant()->create(['name' => 'Whole Honeycomb Slab']);
+
+        $this->get(route('products.show', $product))
+            ->assertSee('img/photos/', false)
+            ->assertSeeText('Sample picture');
+    }
+
+    public function test_does_not_call_an_uploaded_photo_a_sample(): void
+    {
+        Storage::fake('public');
+        $product = Product::factory()->withVariant()->create();
+        $product->addMedia(UploadedFile::fake()->image('real.jpg', 900, 900))->toMediaCollection('images');
+
+        $this->get(route('products.show', $product))
+            ->assertSee('real-large.webp', false)
+            ->assertDontSeeText('Sample picture');
     }
 
     public function test_returns_404_for_an_unknown_product(): void

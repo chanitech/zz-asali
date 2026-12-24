@@ -10,34 +10,32 @@
      x-init="window.matchMedia('(min-width: 1024px)').addEventListener('change', e => desktop = e.matches)"
      @keydown.escape.window="filters = false">
 
-    <section class="border-b border-ink-100 bg-honeycomb">
-        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <nav aria-label="{{ __('Breadcrumb') }}" class="text-sm text-ink-600">
-                <ol class="flex flex-wrap items-center gap-2">
-                    <li><a href="{{ route('home') }}" class="hover:text-honey-800">{{ __('Home') }}</a></li>
+    <x-photo-banner :image="$category ? ($category->getFirstMediaUrl('image') ?: \App\Support\StockPhoto::forCategory($category->slug)) : \App\Support\StockPhoto::url('jars-dipper')">
+        <nav aria-label="{{ __('Breadcrumb') }}" class="text-sm text-white/80">
+            <ol class="flex flex-wrap items-center gap-2">
+                <li><a href="{{ route('home') }}" class="hover:text-honey-300">{{ __('Home') }}</a></li>
+                <li aria-hidden="true">/</li>
+                @if ($category)
+                    <li><a href="{{ route('shop.index') }}" class="hover:text-honey-300">{{ __('Shop') }}</a></li>
                     <li aria-hidden="true">/</li>
-                    @if ($category)
-                        <li><a href="{{ route('shop.index') }}" class="hover:text-honey-800">{{ __('Shop') }}</a></li>
-                        <li aria-hidden="true">/</li>
-                        <li aria-current="page" class="text-ink-900">{{ $category->tr('name') }}</li>
-                    @else
-                        <li aria-current="page" class="text-ink-900">{{ __('Shop') }}</li>
-                    @endif
-                </ol>
-            </nav>
-
-            <h1 class="mt-3 text-4xl font-semibold sm:text-5xl">
-                @if ($searching)
-                    {{ __('Results for “:term”', ['term' => $search]) }}
+                    <li aria-current="page" class="text-white">{{ $category->tr('name') }}</li>
                 @else
-                    {{ $category?->tr('name') ?? __('All products') }}
+                    <li aria-current="page" class="text-white">{{ __('Shop') }}</li>
                 @endif
-            </h1>
-            @if ($category?->description && ! $searching)
-                <p class="mt-3 max-w-2xl text-lg text-ink-700">{{ $category->tr('description') }}</p>
+            </ol>
+        </nav>
+
+        <h1 class="mt-3 text-4xl font-bold text-white sm:text-6xl">
+            @if ($searching)
+                {{ __('Results for “:term”', ['term' => $search]) }}
+            @else
+                {{ $category?->tr('name') ?? __('All products') }}
             @endif
-        </div>
-    </section>
+        </h1>
+        @if ($category?->description && ! $searching)
+            <p class="mt-3 max-w-2xl text-lg text-white/90">{{ $category->tr('description') }}</p>
+        @endif
+    </x-photo-banner>
 
     <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div class="mb-6 flex items-center justify-between gap-3 lg:hidden">
@@ -172,7 +170,7 @@
                     @if ($products->isNotEmpty())
                         <ul class="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
                             @foreach ($products as $product)
-                                <li wire:key="product-{{ $product->id }}" class="flex"><x-product-card :product="$product" class="w-full" /></li>
+                                <li wire:key="product-{{ $product->id }}" class="animate-fade-in-up flex" style="animation-delay: {{ $loop->index * 60 }}ms"><x-product-card :product="$product" class="w-full" /></li>
                             @endforeach
                         </ul>
 

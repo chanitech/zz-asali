@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Pages cross-fade into each other where the browser supports it; the header stays put. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0.35s;
+    }
+}
+
 @layer base {
     html {
         scroll-padding-top: 6rem;
@@ -30,6 +42,7 @@
 
         *, ::before, ::after {
             animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
         }
     }
@@ -93,6 +106,57 @@
 
     .animate-fade-in-up {
         animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Slow drift for photos behind page headers and banners. */
+    .photo-drift {
+        animation: photo-drift 18s ease-in-out infinite alternate;
+    }
+
+    .float-gently {
+        animation: float-gently 6s ease-in-out infinite;
+    }
+
+    /* Endless photo strip: the track holds two copies, so -50% lands on an identical frame. */
+    .photo-strip {
+        overflow: hidden;
+        mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    }
+
+    .photo-strip-track {
+        display: flex;
+        width: max-content;
+        padding-block: 0.75rem;
+        animation: photo-strip 70s linear infinite;
+    }
+
+    .photo-strip:hover .photo-strip-track,
+    .photo-strip.is-paused .photo-strip-track {
+        animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .photo-strip {
+            overflow-x: auto;
+        }
+
+        .photo-strip-track {
+            animation: none;
+        }
+    }
+
+    @keyframes photo-drift {
+        from { transform: scale(1.02); }
+        to { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+    }
+
+    @keyframes float-gently {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @keyframes photo-strip {
+        to { transform: translateX(-50%); }
     }
 
     /* ---------- Home hero slider ----------

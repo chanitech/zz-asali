@@ -7,9 +7,9 @@
     $from = $product->price_from;
 @endphp
 
-<article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-card transition duration-200 hover:-translate-y-1 hover:shadow-lift') }}>
+<article {{ $attributes->class('group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-card transition duration-300 hover:-translate-y-1.5 hover:shadow-lift') }}>
     <div class="relative aspect-square overflow-hidden bg-honey-50">
-        <div class="h-full w-full transition duration-300 group-hover:scale-105">
+        <div class="h-full w-full transition-transform duration-[1200ms] ease-out group-hover:scale-110">
             <x-product-image :product="$product" />
         </div>
 

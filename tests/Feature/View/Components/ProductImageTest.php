@@ -31,7 +31,7 @@ class ProductImageTest extends TestCase
             ->assertSee('forest-thumb.webp', false)
             ->assertSee('alt="Forest Honey"', false)
             ->assertSee('loading="lazy"', false)
-            ->assertDontSee('<svg', false);
+            ->assertDontSee('img/photos/', false);
     }
 
     public function test_loads_the_photo_eagerly_when_asked(): void
@@ -42,22 +42,20 @@ class ProductImageTest extends TestCase
             ->assertSee('loading="eager"', false);
     }
 
-    public function test_falls_back_to_the_illustration_when_the_product_has_no_photo(): void
+    public function test_falls_back_to_a_stock_photo_when_the_product_has_no_photo(): void
     {
         $product = Product::factory()->create()->load('media', 'category');
 
         $this->blade('<x-product-image :product="$product" />', ['product' => $product])
-            ->assertSee('<svg', false)
-            ->assertDontSee('<img', false);
+            ->assertSee('img/photos/amber-jars.webp', false);
     }
 
-    public function test_falls_back_to_the_illustration_for_gallery_slots_beyond_the_uploaded_photos(): void
+    public function test_falls_back_to_a_stock_photo_for_gallery_slots_beyond_the_uploaded_photos(): void
     {
         $product = $this->productWithPhoto()->load('category');
 
         $this->blade('<x-product-image :product="$product" :index="1" />', ['product' => $product])
-            ->assertSee('<svg', false)
-            ->assertDontSee('<img', false);
+            ->assertSee('img/photos/amber-jars.webp', false);
     }
 
     public function test_offers_responsive_sizes_for_the_card_conversion(): void

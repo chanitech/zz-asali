@@ -1,6 +1,6 @@
 @php
     $photos = $product->getMedia('images');
-    $frames = max($photos->count(), 3);
+    $frames = max($photos->count(), 1);
     $firstPhoto = $photos->first();
     $category = $product->category;
     $facts = collect([
@@ -32,12 +32,16 @@
             <div x-data="{ current: 0 }" class="lg:sticky lg:top-32 lg:self-start">
                 <div class="relative aspect-square overflow-hidden rounded-[2rem] bg-honey-50 shadow-card">
                     @for ($i = 0; $i < $frames; $i++)
-                        <div x-show="current === {{ $i }}" @if ($i > 0) x-cloak @endif class="absolute inset-0" role="group" aria-roledescription="slide" aria-label="{{ __('Image :n of :count', ['n' => $i + 1, 'count' => $frames]) }}">
+                        <div x-show="current === {{ $i }}" x-transition.opacity.duration.500ms @if ($i > 0) x-cloak @endif class="absolute inset-0" role="group" aria-roledescription="slide" aria-label="{{ __('Image :n of :count', ['n' => $i + 1, 'count' => $frames]) }}">
                             <x-product-image :product="$product" :index="$i" conversion="large" :eager="$i === 0" sizes="(min-width: 1024px) 50vw, 100vw" />
                         </div>
                     @endfor
+                    @if ($photos->isEmpty())
+                        <p class="absolute bottom-4 left-4 rounded-full bg-ink-950/70 px-3 py-1 text-xs font-semibold text-white">{{ __('Sample picture') }}</p>
+                    @endif
                 </div>
 
+                @if ($frames > 1)
                 <ul class="mt-4 grid grid-cols-4 gap-3 sm:grid-cols-5">
                     @for ($i = 0; $i < $frames; $i++)
                         <li>
@@ -48,10 +52,11 @@
                         </li>
                     @endfor
                 </ul>
+                @endif
             </div>
 
             {{-- Buy box --}}
-            <div>
+            <div class="animate-fade-in-up">
                 <a href="{{ route('categories.show', $category) }}" class="text-sm font-semibold uppercase tracking-widest text-honey-700 hover:text-honey-800">{{ $category->tr('name') }}</a>
                 <div class="mt-2 flex items-start justify-between gap-4">
                     <h1 class="text-4xl font-semibold leading-tight sm:text-5xl">{{ $product->tr('name') }}</h1>
@@ -85,7 +90,7 @@
         </div>
 
         {{-- Details --}}
-        <div class="mt-16 grid gap-10 lg:grid-cols-3">
+        <x-reveal class="mt-16 grid gap-10 lg:grid-cols-3">
             <section class="lg:col-span-2" aria-labelledby="about-heading">
                 <h2 id="about-heading" class="text-3xl font-semibold">{{ __('About this product') }}</h2>
                 <x-markdown :text="$product->tr('description')" class="mt-5 text-lg" />
@@ -115,10 +120,11 @@
                     @endif
                 @endforeach
             </aside>
-        </div>
+        </x-reveal>
 
         {{-- Reviews --}}
         <section id="reviews" class="mt-16" aria-labelledby="reviews-heading">
+            <x-reveal>
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="reviews-heading" class="text-3xl font-semibold">{{ __('Customer reviews') }}</h2>
                 @switch ($reviewState)
@@ -177,6 +183,7 @@
             @else
                 <p class="mt-4 text-lg text-ink-600">{{ __('No reviews yet.') }}</p>
             @endif
+            </x-reveal>
         </section>
 
         {{-- Related --}}
@@ -185,7 +192,7 @@
                 <h2 id="related-heading" class="text-3xl font-semibold">{{ __('You might also like') }}</h2>
                 <ul class="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                     @foreach ($related as $item)
-                        <li class="flex"><x-product-card :product="$item" class="w-full" /></li>
+                        <x-reveal tag="li" :delay="$loop->index * 110" class="flex"><x-product-card :product="$item" class="w-full" /></x-reveal>
                     @endforeach
                 </ul>
             </section>
