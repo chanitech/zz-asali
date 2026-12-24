@@ -31,7 +31,8 @@ class HomeController extends Controller
             'featured' => $featured,
             'bestSellers' => $shelf()->orderByDesc('units_sold')->limit(4)->get(),
             'testimonials' => Testimonial::active()->limit(5)->get(),
-            'apiaryStats' => Apiary::active()
+            // MariaDB refuses to sort a query that only returns totals, so the scope's order is dropped.
+            'apiaryStats' => Apiary::active()->reorder()
                 ->selectRaw('COALESCE(SUM(hives_count), 0) as hives, COALESCE(SUM(beekeepers_count), 0) as beekeepers, COUNT(DISTINCT region) as regions')
                 ->first(),
             'posts' => Route::has('blog.index') ? BlogPost::published()->limit(3)->get() : collect(),

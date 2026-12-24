@@ -4,11 +4,13 @@ namespace Tests\Feature\Http\Controllers;
 
 use App\Enums\BannerPlacement;
 use App\Enums\WholesaleStatus;
+use App\Models\Apiary;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class HomeControllerTest extends TestCase
@@ -86,6 +88,18 @@ class HomeControllerTest extends TestCase
             ->assertSeeText('Harvest season is here')
             ->assertSeeText('Fresh from the hive this week')
             ->assertSeeText('See the harvest');
+    }
+
+    public function test_adds_up_the_apiary_totals_without_sorting_which_mariadb_rejects(): void
+    {
+        Apiary::create(['name' => 'Tabora Apiary', 'hives_count' => 420, 'beekeepers_count' => 18, 'region' => 'Tabora', 'is_active' => true]);
+        Apiary::create(['name' => 'Morogoro Apiary', 'hives_count' => 260, 'beekeepers_count' => 11, 'region' => 'Morogoro', 'is_active' => true]);
+        DB::enableQueryLog();
+
+        $this->get(route('home'))->assertSee('countUp(680)', false)->assertSee('countUp(29)', false);
+
+        $totals = collect(DB::getQueryLog())->pluck('query')->first(fn (string $query) => str_contains($query, 'SUM(hives_count)'));
+        $this->assertStringNotContainsString('order by', $totals);
     }
 
     public function test_shows_every_live_hero_slide_in_order(): void
